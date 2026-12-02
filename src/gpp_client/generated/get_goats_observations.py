@@ -1,11 +1,18 @@
+from typing import Optional
+
 from pydantic import Field
 
 from .base_model import BaseModel
-from .fragments import GOATSObservation
+from .fragments import GOATSObservation, GOATSProgramAllocations
 
 
 class GetGOATSObservations(BaseModel):
+    program: Optional["GetGOATSObservationsProgram"]
     observations: "GetGOATSObservationsObservations"
+
+
+class GetGOATSObservationsProgram(GOATSProgramAllocations):
+    pass
 
 
 class GetGOATSObservationsObservations(BaseModel):

@@ -24,7 +24,7 @@ class GOATSDomain(BaseDomain):
         program_id: str,
     ) -> GetGOATSObservations:
         """
-        Get GOATS observations for a program.
+        Get GOATS observations for a program, and the program's time allocations.
 
         Parameters
         ----------

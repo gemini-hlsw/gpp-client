@@ -24,6 +24,22 @@ fragment GOATSProgram on Program {
 }
 
 # --- GetGOATSObservations -----------------------------------------------------
+fragment GOATSProgramAllocations on Program {
+  allocations {
+    scienceBand
+    duration {
+      hours
+    }
+  }
+  timeCharge {
+    band
+    time {
+      program {
+        hours
+      }
+    }
+  }
+}
 
 fragment GOATSObservation on Observation {
   id
@@ -96,22 +112,6 @@ fragment GOATSObservation on Observation {
   }
   observingMode {
     ...GOATSObservingMode
-  }
-  program {
-    allocations {
-      scienceBand
-      duration {
-        hours
-      }
-    }
-    timeCharge {
-      band
-      time {
-        program {
-          hours
-        }
-      }
-    }
   }
   schedulingConstraints {
     ...GOATSSchedulingConstraints

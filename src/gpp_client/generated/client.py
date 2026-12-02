@@ -697,6 +697,9 @@ class GraphQLClient(AsyncBaseClient):
     ) -> GetGOATSObservations:
         query = gql("""
             query GetGOATSObservations($programId: ProgramId!) {
+              program(programId: $programId) {
+                ...GOATSProgramAllocations
+              }
               observations(
                 includeDeleted: false
                 WHERE: {program: {id: {EQ: $programId}, proposalStatus: {EQ: ACCEPTED}}}
@@ -932,22 +935,6 @@ class GraphQLClient(AsyncBaseClient):
               observingMode {
                 ...GOATSObservingMode
               }
-              program {
-                allocations {
-                  scienceBand
-                  duration {
-                    hours
-                  }
-                }
-                timeCharge {
-                  band
-                  time {
-                    program {
-                      hours
-                    }
-                  }
-                }
-              }
               schedulingConstraints {
                 ...GOATSSchedulingConstraints
               }
@@ -977,6 +964,23 @@ class GraphQLClient(AsyncBaseClient):
               }
               q {
                 arcseconds
+              }
+            }
+
+            fragment GOATSProgramAllocations on Program {
+              allocations {
+                scienceBand
+                duration {
+                  hours
+                }
+              }
+              timeCharge {
+                band
+                time {
+                  program {
+                    hours
+                  }
+                }
               }
             }
 
