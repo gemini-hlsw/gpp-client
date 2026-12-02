@@ -1,0 +1,16 @@
+# GroupProgress.violations is an object on development and a list of enums on
+# production. Move this into SchedulerGroupProgress once production catches up.
+fragment SchedulerGroupProgressViolationDetails on GroupProgress {
+  violations {
+    code
+    element {
+      observationId
+      groupId
+    }
+    night {
+      date
+      site
+    }
+    subgroupId
+  }
+}

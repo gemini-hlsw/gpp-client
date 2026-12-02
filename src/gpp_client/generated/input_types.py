@@ -117,6 +117,7 @@ from .enums import (
     Observatory,
     ObserveClass,
     ObservingModeType,
+    OffsetPurpose,
     Partner,
     PartnerLinkType,
     PlanetaryNebulaSpectrum,
@@ -765,8 +766,10 @@ class GmosCustomMaskInput(BaseModel):
 
     attachment_id: Optional[Any] = Field(alias=str("attachmentId"), default=None)
     "The MOS mask attachment id, or null if the mask has not yet been defined.\nNull is the normal state before the mask is attached in Phase 2."
-    slit_width: GmosCustomSlitWidth = Field(alias=str("slitWidth"))
-    "Custom mask slit width"
+    slit_width: Optional[GmosCustomSlitWidth] = Field(
+        alias=str("slitWidth"), default=None
+    )
+    "Custom mask slit width.  A daytime calibration set may leave it out: it is\nthen the allowed width nearest the mean width of the mask's science slits.\nRequired everywhere else."
 
 
 class GmosNodAndShuffleInput(BaseModel):
@@ -1379,6 +1382,8 @@ class GmosSouthStaticInput(BaseModel):
 class CloneGroupInput(BaseModel):
     group_id: Any = Field(alias=str("groupId"))
     set_: Optional["GroupPropertiesInput"] = Field(alias=str("SET"), default=None)
+    sequence: CloneSequenceMode = CloneSequenceMode.NONE
+    "Which steps of each cloned observation's stored sequences to copy.  An\nobservation with nothing to copy generates its sequence as usual."
 
 
 class HourAngleRangeInput(BaseModel):
@@ -2172,6 +2177,26 @@ class DaytimeCalibrationInput(BaseModel):
         alias=str("calibrationSets"), default=None
     )
     "Calibration sets, in order.  On an edit the whole list is replaced; omit it\nto keep the existing rows.  Rows are rejected once the sequence has been\nmaterialized (first visit or a hand edit)."
+    ghost: Optional["DaytimeCalibrationGhostInput"] = None
+    "GHOST settings.  Only allowed when the instrument is GHOST."
+    gnirs: Optional["DaytimeCalibrationGnirsInput"] = None
+    "GNIRS settings.  Only allowed when the instrument is GNIRS."
+
+
+class DaytimeCalibrationGnirsInput(BaseModel):
+    """GNIRS settings of a daytime calibration."""
+
+    well_depth: Optional[GnirsWellDepth] = Field(alias=str("wellDepth"), default=None)
+    "Well depth, SHALLOW when never set.  Omit it to keep the current value; it\nmay not be null.  It is frozen once the sequence has been materialized\n(first visit or a hand edit), and once the sequence has atoms every edit of\nthe mode is rejected, even one that changes nothing."
+
+
+class DaytimeCalibrationGhostInput(BaseModel):
+    """GHOST settings of a daytime calibration."""
+
+    resolution_mode: Optional[GhostResolutionMode] = Field(
+        alias=str("resolutionMode"), default=None
+    )
+    "Resolution mode, STANDARD when never set.  Omit it to keep the current\nvalue; it may not be null.  It is frozen once the sequence has been\nmaterialized (first visit or a hand edit), and once the sequence has atoms\nevery edit of the mode is rejected, even one that changes nothing."
 
 
 class CalibrationSetInput(BaseModel):
@@ -2716,7 +2741,7 @@ class TargetEnvironmentInput(BaseModel):
     explicit_guide_probe: Optional[GuideProbe] = Field(
         alias=str("explicitGuideProbe"), default=None
     )
-    "Overrides the guide probe that the automatic guide star search uses. The\nprobe must be usable by the observing mode. Assign null to clear the\noverride and fall back to the default probe for the mode and target type."
+    "Overrides the guide probe that the automatic guide star search uses. The\nprobe must be usable by the observing mode. Assign null to clear the\noverride and fall back to the default probe for the mode and target type.\nAssign UNGUIDED to take the observation without a guide star; guiding set on\noffsets and steps is kept and applies again once a probe is chosen.  There\nare two exceptions.  A sequence is read with guiding disabled, so a sequence\nthat is read and written back while the observation is unguided is stored\nwith guiding disabled, and stays so when a probe is chosen.  A step executed\nwhile the observation is unguided is recorded with guiding disabled."
     altair: Optional["AltairInput"] = None
     "Altair adaptive optics configuration, only for GNIRS observations. On create,\nabsence means no Altair. On edit, absence leaves the configuration alone,\nnull clears it, and a value replaces it entirely."
 
@@ -2740,7 +2765,11 @@ class TelescopeConfigInput(BaseModel):
     offset: Optional["OffsetInput"] = None
     "Offset position, which defaults to (0, 0) arcsec."
     guiding: Optional[GuideState] = None
-    "Whether guiding is enabled for this step (defaults to 'ENABLED')."
+    "Whether guiding is enabled for this step.  Defaults to 'DISABLED' when\n`explicitPurpose` is SKY and to 'ENABLED' otherwise."
+    explicit_purpose: Optional[OffsetPurpose] = Field(
+        alias=str("explicitPurpose"), default=None
+    )
+    "What the position is for.  When omitted it is derived from the instrument\ngeometry: on the object when the target falls inside (or on the edge of) the\nslit or IFU field, otherwise on the sky.  Modes without a modeled science\naperture (e.g., GMOS, GHOST) treat an omitted purpose as OBJECT.  GMOS\nspectroscopy (long slit, MOS and IFU) does not support SKY positions yet and\nrejects them."
 
 
 class TimingWindowRepeatInput(BaseModel):
@@ -2862,6 +2891,8 @@ class UpdateGroupsInput(BaseModel):
     "Filters the datasets to be updated according to those that match the given constraints."
     limit: Optional[Any] = Field(alias=str("LIMIT"), default=None)
     "Caps the number of results returned to the given value (if additional datasets match the WHERE clause they will be updated but not returned)."
+    cascade: bool = False
+    "When SET changes existence, also apply it to everything under each matched\ngroup, at any depth: sub-groups and observations.  Deleting fails, changing\nnothing, if an observation under a matched group can no longer be deleted\n(for example it has started executing), or if one of their calibrations is\nprotected from deletion.  Restoring restores every deleted element under the\ngroup, including ones deleted before the group was.  Calibration groups and\ncalibrations are not changed: they are removed afterwards, as when their\nscience observation is deleted.  Ignored when SET does not change existence."
 
 
 class UpdateObservationsInput(BaseModel):
@@ -3132,8 +3163,10 @@ class Flamingos2CustomMaskInput(BaseModel):
 
     attachment_id: Optional[Any] = Field(alias=str("attachmentId"), default=None)
     "The MOS mask attachment id, or null if the mask has not yet been defined."
-    slit_width: Flamingos2CustomSlitWidth = Field(alias=str("slitWidth"))
-    "Custom mask slit width"
+    slit_width: Optional[Flamingos2CustomSlitWidth] = Field(
+        alias=str("slitWidth"), default=None
+    )
+    "Custom mask slit width.  A daytime calibration set may leave it out: it is\nthen the allowed width nearest the mean width of the mask's science slits.\nRequired everywhere else."
 
 
 class TelluricTypeInput(BaseModel):
@@ -3465,6 +3498,10 @@ class GnirsSpectroscopyAcquisitionInput(BaseModel):
 class TelescopeConfigAlongSlitInput(BaseModel):
     q: "OffsetComponentInput"
     guiding: GuideState
+    explicit_purpose: Optional[OffsetPurpose] = Field(
+        alias=str("explicitPurpose"), default=None
+    )
+    "What the position is for.  When omitted it is derived from the slit\ngeometry: on the object when the target stays within (or on the edge of) the\nslit.  Modes without a modeled slit (e.g., GMOS) treat an omitted purpose as\nOBJECT.  GMOS long slit does not support SKY positions yet and rejects them."
 
 
 class SlitTelescopeConfigsInput(BaseModel):

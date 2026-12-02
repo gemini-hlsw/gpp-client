@@ -245,6 +245,11 @@ class GuideState(str, Enum):
     DISABLED = "DISABLED"
 
 
+class OffsetPurpose(str, Enum):
+    OBJECT = "OBJECT"
+    SKY = "SKY"
+
+
 class UserInvitationStatus(str, Enum):
     PENDING = "PENDING"
     REDEEMED = "REDEEMED"
@@ -616,7 +621,6 @@ class Flamingos2Disperser(str, Enum):
 
 
 class Flamingos2Filter(str, Enum):
-    Y = "Y"
     J = "J"
     H = "H"
     JH = "JH"
@@ -976,6 +980,7 @@ class GuideProbe(str, Enum):
     GMOS_OIWFS = "GMOS_OIWFS"
     FLAMINGOS2_OIWFS = "FLAMINGOS2_OIWFS"
     ALTAIR_AOWFS = "ALTAIR_AOWFS"
+    UNGUIDED = "UNGUIDED"
 
 
 class HiiRegionSpectrum(str, Enum):
@@ -1038,6 +1043,16 @@ class ScorpioChannelSelection(str, Enum):
     VIS_IR = "VIS_IR"
     VIS_ONLY = "VIS_ONLY"
     IR_ONLY = "IR_ONLY"
+
+
+class ScorpioVisReadoutMode(str, Enum):
+    LOW_NOISE = "LOW_NOISE"
+    FAST = "FAST"
+
+
+class ScorpioDisperser(str, Enum):
+    OUT = "OUT"
+    VPH = "VPH"
 
 
 class GnirsCamera(str, Enum):
@@ -1235,6 +1250,7 @@ class ObservationValidationCode(str, Enum):
     EXPOSURE_TIME_WARNING = "EXPOSURE_TIME_WARNING"
     SECOND_ORDER_OVERLAP = "SECOND_ORDER_OVERLAP"
     MISSING_SMART_GCAL = "MISSING_SMART_GCAL"
+    UNGUIDED = "UNGUIDED"
 
 
 class ObserveClass(str, Enum):

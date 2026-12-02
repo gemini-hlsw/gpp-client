@@ -5,15 +5,12 @@ from pydantic import Field
 from .base_model import BaseModel
 from .enums import (
     Existence,
-    GroupConstraintViolationCode,
-    GroupStatus,
     ProgramType,
     ProposalStatus,
     ScienceBand,
-    Site,
     TimeAccountingCategory,
 )
-from .fragments import SchedulerProposal
+from .fragments import SchedulerGroupProgress, SchedulerProposal
 
 
 class GetSchedulerPrograms(BaseModel):
@@ -146,50 +143,10 @@ class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupMaximumInterval(
     seconds: Any
 
 
-class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgress(BaseModel):
-    completed: Any
-    next_window: Optional[
-        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressNextWindow"
-    ] = Field(alias="nextWindow")
-    required: Any
-    status: GroupStatus
-    violations: list[
-        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressViolations"
-    ]
-
-
-class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressNextWindow(
-    BaseModel
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgress(
+    SchedulerGroupProgress
 ):
-    end: Optional[Any]
-    start: Any
-
-
-class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressViolations(
-    BaseModel
-):
-    code: GroupConstraintViolationCode
-    element: Optional[
-        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressViolationsElement"
-    ]
-    night: Optional[
-        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressViolationsNight"
-    ]
-    subgroup_id: Optional[Any] = Field(alias="subgroupId")
-
-
-class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressViolationsElement(
-    BaseModel
-):
-    observation_id: Optional[Any] = Field(alias="observationId")
-    group_id: Optional[Any] = Field(alias="groupId")
-
-
-class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressViolationsNight(
-    BaseModel
-):
-    date: Any
-    site: Site
+    pass
 
 
 class GetSchedulerProgramsProgramsMatchesAllGroupElementsObservation(BaseModel):
@@ -205,5 +162,3 @@ GetSchedulerProgramsProgramsMatchesTimeCharge.model_rebuild()
 GetSchedulerProgramsProgramsMatchesTimeChargeTime.model_rebuild()
 GetSchedulerProgramsProgramsMatchesAllGroupElements.model_rebuild()
 GetSchedulerProgramsProgramsMatchesAllGroupElementsGroup.model_rebuild()
-GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgress.model_rebuild()
-GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressViolations.model_rebuild()

@@ -691,6 +691,18 @@ class DaytimeCalibrationGraphQLField(GraphQLField):
         return self
 
 
+class DaytimeCalibrationGnirsGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "DaytimeCalibrationGnirsGraphQLField":
+        self._alias = alias
+        return self
+
+
+class DaytimeCalibrationGhostGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "DaytimeCalibrationGhostGraphQLField":
+        self._alias = alias
+        return self
+
+
 class CalibrationSetGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "CalibrationSetGraphQLField":
         self._alias = alias
@@ -801,6 +813,12 @@ class GroupEditGraphQLField(GraphQLField):
 
 class TelescopeConfigGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "TelescopeConfigGraphQLField":
+        self._alias = alias
+        return self
+
+
+class TelescopeConfigSpecGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "TelescopeConfigSpecGraphQLField":
         self._alias = alias
         return self
 
@@ -1125,6 +1143,18 @@ class CalibrationDigestGraphQLField(GraphQLField):
 
 class CalibrationEstimateGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "CalibrationEstimateGraphQLField":
+        self._alias = alias
+        return self
+
+
+class ExecutedStepsGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ExecutedStepsGraphQLField":
+        self._alias = alias
+        return self
+
+
+class CalculatedExecutedStepsGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "CalculatedExecutedStepsGraphQLField":
         self._alias = alias
         return self
 
@@ -1797,6 +1827,48 @@ class SpectroscopyConfigOptionGnirsGraphQLField(GraphQLField):
 
 class SpectroscopyConfigOptionScorpioGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "SpectroscopyConfigOptionScorpioGraphQLField":
+        self._alias = alias
+        return self
+
+
+class ScorpioStaticGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ScorpioStaticGraphQLField":
+        self._alias = alias
+        return self
+
+
+class ScorpioVisChannelGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ScorpioVisChannelGraphQLField":
+        self._alias = alias
+        return self
+
+
+class ScorpioDynamicGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ScorpioDynamicGraphQLField":
+        self._alias = alias
+        return self
+
+
+class ScorpioStepGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ScorpioStepGraphQLField":
+        self._alias = alias
+        return self
+
+
+class ScorpioAtomGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ScorpioAtomGraphQLField":
+        self._alias = alias
+        return self
+
+
+class ScorpioExecutionSequenceGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ScorpioExecutionSequenceGraphQLField":
+        self._alias = alias
+        return self
+
+
+class ScorpioExecutionConfigGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ScorpioExecutionConfigGraphQLField":
         self._alias = alias
         return self
 

@@ -23,3 +23,13 @@ fragment SchedulerProposal on Proposal {
        scienceSubtype
   }
 }
+
+fragment SchedulerGroupProgress on GroupProgress {
+  completed
+  nextWindow {
+    end
+    start
+  }
+  required
+  status
+}
