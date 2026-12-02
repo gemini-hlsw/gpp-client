@@ -370,7 +370,10 @@ fragment GOATSSlitTelescopeConfigs on SlitTelescopeConfigs {
   }
   offsetMode
   toSky {
-    ...GOATSTelescopeConfig
+    guiding
+    offset {
+      ...GOATSOffset
+    }
   }
 }
 

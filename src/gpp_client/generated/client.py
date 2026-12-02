@@ -1015,7 +1015,10 @@ class GraphQLClient(AsyncBaseClient):
               }
               offsetMode
               toSky {
-                ...GOATSTelescopeConfig
+                guiding
+                offset {
+                  ...GOATSOffset
+                }
               }
             }
 
@@ -13957,25 +13960,7 @@ class GraphQLClient(AsyncBaseClient):
                       }
                       system
                       progress {
-                        completed
-                        nextWindow {
-                          end
-                          start
-                        }
-                        required
-                        status
-                        violations {
-                          code
-                          element {
-                            observationId
-                            groupId
-                          }
-                          night {
-                            date
-                            site
-                          }
-                          subgroupId
-                        }
+                        ...SchedulerGroupProgress
                       }
                       sameNight
                     }
@@ -13985,6 +13970,28 @@ class GraphQLClient(AsyncBaseClient):
                     }
                   }
                 }
+              }
+            }
+
+            fragment SchedulerGroupProgress on GroupProgress {
+              completed
+              nextWindow {
+                end
+                start
+              }
+              required
+              status
+              violations {
+                code
+                element {
+                  observationId
+                  groupId
+                }
+                night {
+                  date
+                  site
+                }
+                subgroupId
               }
             }
 

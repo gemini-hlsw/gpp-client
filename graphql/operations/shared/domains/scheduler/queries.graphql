@@ -65,25 +65,7 @@ query GetSchedulerPrograms(
           }
           system
           progress {
-            completed
-            nextWindow {
-              end
-              start
-            }
-            required
-            status
-            violations {
-                code
-                element {
-                  observationId
-                  groupId
-                }
-                night {
-                  date
-                  site
-                }
-                subgroupId
-            }
+            ...SchedulerGroupProgress
           }
           sameNight
         }
