@@ -1075,7 +1075,6 @@ class GOATSObservation(BaseModel):
     observing_mode: Optional["GOATSObservationObservingMode"] = Field(
         alias="observingMode"
     )
-    program: "GOATSObservationProgram"
     scheduling_constraints: "GOATSObservationSchedulingConstraints" = Field(
         alias="schedulingConstraints"
     )
@@ -1180,33 +1179,6 @@ class GOATSObservationObservingMode(GOATSObservingMode):
     pass
 
 
-class GOATSObservationProgram(BaseModel):
-    allocations: list["GOATSObservationProgramAllocations"]
-    time_charge: list["GOATSObservationProgramTimeCharge"] = Field(alias="timeCharge")
-
-
-class GOATSObservationProgramAllocations(BaseModel):
-    science_band: ScienceBand = Field(alias="scienceBand")
-    duration: "GOATSObservationProgramAllocationsDuration"
-
-
-class GOATSObservationProgramAllocationsDuration(BaseModel):
-    hours: Any
-
-
-class GOATSObservationProgramTimeCharge(BaseModel):
-    band: Optional[ScienceBand]
-    time: "GOATSObservationProgramTimeChargeTime"
-
-
-class GOATSObservationProgramTimeChargeTime(BaseModel):
-    program: "GOATSObservationProgramTimeChargeTimeProgram"
-
-
-class GOATSObservationProgramTimeChargeTimeProgram(BaseModel):
-    hours: Any
-
-
 class GOATSObservationSchedulingConstraints(GOATSSchedulingConstraints):
     pass
 
@@ -1238,6 +1210,33 @@ class GOATSProgramReference(BaseModel):
         "SystemProgramReference",
     ] = Field(alias="__typename")
     label: Any
+
+
+class GOATSProgramAllocations(BaseModel):
+    allocations: list["GOATSProgramAllocationsAllocations"]
+    time_charge: list["GOATSProgramAllocationsTimeCharge"] = Field(alias="timeCharge")
+
+
+class GOATSProgramAllocationsAllocations(BaseModel):
+    science_band: ScienceBand = Field(alias="scienceBand")
+    duration: "GOATSProgramAllocationsAllocationsDuration"
+
+
+class GOATSProgramAllocationsAllocationsDuration(BaseModel):
+    hours: Any
+
+
+class GOATSProgramAllocationsTimeCharge(BaseModel):
+    band: Optional[ScienceBand]
+    time: "GOATSProgramAllocationsTimeChargeTime"
+
+
+class GOATSProgramAllocationsTimeChargeTime(BaseModel):
+    program: "GOATSProgramAllocationsTimeChargeTimeProgram"
+
+
+class GOATSProgramAllocationsTimeChargeTimeProgram(BaseModel):
+    hours: Any
 
 
 class GOATSSpectroscopyConfigOption(BaseModel):
@@ -3195,6 +3194,7 @@ GOATSSchedulingConstraints.model_rebuild()
 GOATSTarget.model_rebuild()
 GOATSObservation.model_rebuild()
 GOATSProgram.model_rebuild()
+GOATSProgramAllocations.model_rebuild()
 GOATSSpectroscopyConfigOption.model_rebuild()
 GmosNorthImagingDetails.model_rebuild()
 GmosNorthLongSlitDetails.model_rebuild()

@@ -8,6 +8,9 @@ query GetGOATSPrograms {
 }
 
 query GetGOATSObservations($programId: ProgramId!) {
+  program(programId: $programId) {
+    ...GOATSProgramAllocations
+  }
   observations(
     includeDeleted: false
     WHERE: { program: { id: { EQ: $programId }, proposalStatus: { EQ: ACCEPTED } } }
