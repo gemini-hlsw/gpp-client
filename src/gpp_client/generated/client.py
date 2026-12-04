@@ -13985,18 +13985,6 @@ class GraphQLClient(AsyncBaseClient):
               }
               required
               status
-              violations {
-                code
-                element {
-                  observationId
-                  groupId
-                }
-                night {
-                  date
-                  site
-                }
-                subgroupId
-              }
             }
 
             fragment SchedulerProposal on Proposal {

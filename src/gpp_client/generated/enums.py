@@ -245,11 +245,6 @@ class GuideState(str, Enum):
     DISABLED = "DISABLED"
 
 
-class OffsetPurpose(str, Enum):
-    OBJECT = "OBJECT"
-    SKY = "SKY"
-
-
 class UserInvitationStatus(str, Enum):
     PENDING = "PENDING"
     REDEEMED = "REDEEMED"
@@ -511,7 +506,6 @@ class ObservingModeType(str, Enum):
     GNIRS_IFU = "GNIRS_IFU"
     IGRINS_2_LONG_SLIT = "IGRINS_2_LONG_SLIT"
     MAROON_X = "MAROON_X"
-    SCORPIO_LONG_SLIT = "SCORPIO_LONG_SLIT"
     VISITOR_NORTH = "VISITOR_NORTH"
     VISITOR_SOUTH = "VISITOR_SOUTH"
     ZORRO_SPECKLE = "ZORRO_SPECKLE"
@@ -621,6 +615,7 @@ class Flamingos2Disperser(str, Enum):
 
 
 class Flamingos2Filter(str, Enum):
+    Y = "Y"
     J = "J"
     H = "H"
     JH = "JH"
@@ -641,7 +636,6 @@ class Flamingos2Fpu(str, Enum):
     LONG_SLIT_4 = "LONG_SLIT_4"
     LONG_SLIT_6 = "LONG_SLIT_6"
     LONG_SLIT_8 = "LONG_SLIT_8"
-    BLANK_MASK = "BLANK_MASK"
 
 
 class Flamingos2ReadMode(str, Enum):
@@ -939,7 +933,7 @@ class GroupStatus(str, Enum):
     UNSCHEDULABLE = "UNSCHEDULABLE"
 
 
-class GroupConstraintViolationCode(str, Enum):
+class GroupConstraintViolation(str, Enum):
     ORDER = "ORDER"
     MINIMUM_INTERVAL = "MINIMUM_INTERVAL"
     MAXIMUM_INTERVAL = "MAXIMUM_INTERVAL"
@@ -980,7 +974,6 @@ class GuideProbe(str, Enum):
     GMOS_OIWFS = "GMOS_OIWFS"
     FLAMINGOS2_OIWFS = "FLAMINGOS2_OIWFS"
     ALTAIR_AOWFS = "ALTAIR_AOWFS"
-    UNGUIDED = "UNGUIDED"
 
 
 class HiiRegionSpectrum(str, Enum):
@@ -1037,22 +1030,6 @@ class ScorpioFpu(str, Enum):
     LONG_SLIT_1_44 = "LONG_SLIT_1_44"
     LONG_SLIT_2_16 = "LONG_SLIT_2_16"
     LONG_SLIT_4_32 = "LONG_SLIT_4_32"
-
-
-class ScorpioChannelSelection(str, Enum):
-    VIS_IR = "VIS_IR"
-    VIS_ONLY = "VIS_ONLY"
-    IR_ONLY = "IR_ONLY"
-
-
-class ScorpioVisReadoutMode(str, Enum):
-    LOW_NOISE = "LOW_NOISE"
-    FAST = "FAST"
-
-
-class ScorpioDisperser(str, Enum):
-    OUT = "OUT"
-    VPH = "VPH"
 
 
 class GnirsCamera(str, Enum):
@@ -1250,7 +1227,6 @@ class ObservationValidationCode(str, Enum):
     EXPOSURE_TIME_WARNING = "EXPOSURE_TIME_WARNING"
     SECOND_ORDER_OVERLAP = "SECOND_ORDER_OVERLAP"
     MISSING_SMART_GCAL = "MISSING_SMART_GCAL"
-    UNGUIDED = "UNGUIDED"
 
 
 class ObserveClass(str, Enum):
@@ -1595,7 +1571,7 @@ class CalibrationRole(str, Enum):
     DAYTIME_FLAT = "DAYTIME_FLAT"
     DAYTIME_ARC = "DAYTIME_ARC"
     DAYTIME_CALIBRATION = "DAYTIME_CALIBRATION"
-    DAYTIME_MASK_IMAGE = "DAYTIME_MASK_IMAGE"
+    MOS_MASK_FLAT = "MOS_MASK_FLAT"
 
 
 class ArcType(str, Enum):

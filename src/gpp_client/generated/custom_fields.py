@@ -25,7 +25,6 @@ from .custom_typing_fields import (
     AtomRecordGraphQLField,
     AtomRecordSelectResultGraphQLField,
     AttachmentGraphQLField,
-    AttributionGraphQLField,
     BandBrightnessIntegratedGraphQLField,
     BandBrightnessSurfaceGraphQLField,
     BandedTimeGraphQLField,
@@ -36,7 +35,6 @@ from .custom_typing_fields import (
     BiasGraphQLField,
     CalculatedBandedTimeGraphQLField,
     CalculatedCategorizedTimeRangeGraphQLField,
-    CalculatedExecutedStepsGraphQLField,
     CalculatedExecutionDigestGraphQLField,
     CalculatedGroupStandingGraphQLField,
     CalculatedObservationWorkflowGraphQLField,
@@ -110,8 +108,6 @@ from .custom_typing_fields import (
     DatasetReferenceGraphQLField,
     DatasetSelectResultGraphQLField,
     DateIntervalGraphQLField,
-    DaytimeCalibrationGhostGraphQLField,
-    DaytimeCalibrationGnirsGraphQLField,
     DaytimeCalibrationGraphQLField,
     DeclinationArcGraphQLField,
     DeclinationGraphQLField,
@@ -133,7 +129,6 @@ from .custom_typing_fields import (
     EnumeratedTelescopeConfigGeneratorGraphQLField,
     ExampleProgramReferenceGraphQLField,
     ExchangeGraphQLField,
-    ExecutedStepsGraphQLField,
     ExecutionConfigGraphQLField,
     ExecutionDigestGraphQLField,
     ExecutionEventGraphQLField,
@@ -231,20 +226,15 @@ from .custom_typing_fields import (
     GnirsStaticGraphQLField,
     GnirsStepGraphQLField,
     GoaPropertiesGraphQLField,
-    GroupConstraintViolationGraphQLField,
-    GroupConstraintWaiverGraphQLField,
     GroupedImagingVariantGraphQLField,
     GroupElementGraphQLField,
-    GroupElementIdGraphQLField,
     GroupGraphQLField,
     GroupProgressGraphQLField,
-    GroupSelectResultGraphQLField,
     GroupStandingGraphQLField,
     GroupWindowGraphQLField,
     GuideAvailabilityPeriodGraphQLField,
     GuideEnvironmentGraphQLField,
     GuideTargetGraphQLField,
-    GuideTargetSelectionGraphQLField,
     HasExchangePartnerGraphQLField,
     HasGeminiPartnerGraphQLField,
     HasNonPartnerGraphQLField,
@@ -295,10 +285,8 @@ from .custom_typing_fields import (
     MaskDefinitionGraphQLField,
     MaskSlitGraphQLField,
     MonitoringProgramReferenceGraphQLField,
-    MosMaskSelectResultGraphQLField,
     NonsiderealGraphQLField,
     ObservationGraphQLField,
-    ObservationGuideTargetSelectionGraphQLField,
     ObservationQaGraphQLField,
     ObservationReferenceGraphQLField,
     ObservationSelectResultGraphQLField,
@@ -308,7 +296,6 @@ from .custom_typing_fields import (
     ObservingModeGraphQLField,
     ObservingModeGroupGraphQLField,
     ObservingModeGroupSelectResultGraphQLField,
-    ObservingNightGraphQLField,
     OffsetGraphQLField,
     OffsetPGraphQLField,
     OffsetQGraphQLField,
@@ -355,7 +342,6 @@ from .custom_typing_fields import (
     ReplaceGnirsSequenceResultGraphQLField,
     ReplaceIgrins2SequenceResultGraphQLField,
     ResetAcquisitionResultGraphQLField,
-    RevokeGroupConstraintWaiverResultGraphQLField,
     RevokeUserInvitationResultGraphQLField,
     RightAscensionArcGraphQLField,
     RightAscensionGraphQLField,
@@ -363,18 +349,10 @@ from .custom_typing_fields import (
     ScienceGraphQLField,
     ScienceProgramReferenceGraphQLField,
     ScienceRequirementsGraphQLField,
-    ScorpioAtomGraphQLField,
-    ScorpioDynamicGraphQLField,
-    ScorpioExecutionConfigGraphQLField,
-    ScorpioExecutionSequenceGraphQLField,
-    ScorpioLongSlitGraphQLField,
-    ScorpioStaticGraphQLField,
-    ScorpioStepGraphQLField,
-    ScorpioVisChannelGraphQLField,
     SequenceDigestGraphQLField,
     SequenceEventGraphQLField,
     SetAllocationsResultGraphQLField,
-    SetGuideTargetResultGraphQLField,
+    SetGuideTargetNameResultGraphQLField,
     SetProgramReferenceResultGraphQLField,
     SetProgramResourceLimitResultGraphQLField,
     SetProposalStatusResultGraphQLField,
@@ -422,7 +400,6 @@ from .custom_typing_fields import (
     TelescopeConfigAlongSlitGraphQLField,
     TelescopeConfigGeneratorGraphQLField,
     TelescopeConfigGraphQLField,
-    TelescopeConfigSpecGraphQLField,
     TelluricTypeGraphQLField,
     TimeAndCountExposureTimeModeGraphQLField,
     TimeChargeCorrectionGraphQLField,
@@ -443,7 +420,6 @@ from .custom_typing_fields import (
     TooTriggerChronicleEntrySelectResultGraphQLField,
     TooTriggerGraphQLField,
     TooTriggerSelectResultGraphQLField,
-    UnfreezeTimeAccountingResultGraphQLField,
     UniformTelescopeConfigGeneratorGraphQLField,
     UnlinkUserResultGraphQLField,
     UnnormalizedSedGraphQLField,
@@ -465,7 +441,6 @@ from .custom_typing_fields import (
     VisitGraphQLField,
     VisitorGraphQLField,
     VisitSelectResultGraphQLField,
-    WaiveGroupConstraintResultGraphQLField,
     WavelengthDitherGraphQLField,
     WavelengthGraphQLField,
 )
@@ -1324,23 +1299,6 @@ class AttachmentFields(GraphQLField):
         return self
 
 
-class AttributionFields(GraphQLField):
-    """Who took an action, when, and why, if they said."""
-
-    by: "AttributionGraphQLField" = AttributionGraphQLField("by")
-    at: "AttributionGraphQLField" = AttributionGraphQLField("at")
-    reason: "AttributionGraphQLField" = AttributionGraphQLField("reason")
-
-    def fields(self, *subfields: AttributionGraphQLField) -> "AttributionFields":
-        """Subfields should come from the AttributionFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "AttributionFields":
-        self._alias = alias
-        return self
-
-
 class BandBrightnessIntegratedFields(GraphQLField):
     band: "BandBrightnessIntegratedGraphQLField" = BandBrightnessIntegratedGraphQLField(
         "band"
@@ -1622,32 +1580,6 @@ class CalculatedCategorizedTimeRangeFields(GraphQLField):
         return self
 
 
-class CalculatedExecutedStepsFields(GraphQLField):
-    """Wraps ExecutedSteps with the background calculation state."""
-
-    calculation_state: "CalculatedExecutedStepsGraphQLField" = (
-        CalculatedExecutedStepsGraphQLField("calculationState")
-    )
-    "Background calculation state, shared with the execution digest."
-
-    @classmethod
-    def value(cls) -> "ExecutedStepsFields":
-        """The executed steps themselves."""
-        return ExecutedStepsFields("value")
-
-    def fields(
-        self,
-        *subfields: Union[CalculatedExecutedStepsGraphQLField, "ExecutedStepsFields"],
-    ) -> "CalculatedExecutedStepsFields":
-        """Subfields should come from the CalculatedExecutedStepsFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "CalculatedExecutedStepsFields":
-        self._alias = alias
-        return self
-
-
 class CalculatedExecutionDigestFields(GraphQLField):
     """Wraps an ExecutionDigest with the background calculation state."""
 
@@ -1836,9 +1768,8 @@ class CalibrationProgramReferenceFields(GraphQLField):
 class CalibrationSetFields(GraphQLField):
     """One row of a daytime calibration: a kind, an exposure count, the GCAL
     configuration (flats and arcs only) and one instrument setup.  The generator
-    expands it into steps of the daytime calibration's single atom: `count`
-    identical DAY_CAL steps for a manual kind, the steps the Smart GCAL lookup
-    returns for a smart kind.  A smart kind whose
+    expands it into one atom: `count` identical DAY_CAL steps for a manual kind,
+    the steps the Smart GCAL lookup returns for a smart kind.  A smart kind whose
     lookup finds no mapping is left out and reported as MISSING_SMART_GCAL."""
 
     kind: "CalibrationSetGraphQLField" = CalibrationSetGraphQLField("kind")
@@ -3875,70 +3806,14 @@ class DaytimeCalibrationFields(GraphQLField):
         rows (or enter the sequence by hand)."""
         return CalibrationSetFields("calibrationSets")
 
-    @classmethod
-    def ghost(cls) -> "DaytimeCalibrationGhostFields":
-        """GHOST settings, null for any other instrument."""
-        return DaytimeCalibrationGhostFields("ghost")
-
-    @classmethod
-    def gnirs(cls) -> "DaytimeCalibrationGnirsFields":
-        """GNIRS settings, null for any other instrument."""
-        return DaytimeCalibrationGnirsFields("gnirs")
-
     def fields(
-        self,
-        *subfields: Union[
-            DaytimeCalibrationGraphQLField,
-            "CalibrationSetFields",
-            "DaytimeCalibrationGhostFields",
-            "DaytimeCalibrationGnirsFields",
-        ],
+        self, *subfields: Union[DaytimeCalibrationGraphQLField, "CalibrationSetFields"]
     ) -> "DaytimeCalibrationFields":
         """Subfields should come from the DaytimeCalibrationFields class"""
         self._subfields.extend(subfields)
         return self
 
     def alias(self, alias: str) -> "DaytimeCalibrationFields":
-        self._alias = alias
-        return self
-
-
-class DaytimeCalibrationGhostFields(GraphQLField):
-    """GHOST settings of a daytime calibration, shared by all its calibration sets."""
-
-    resolution_mode: "DaytimeCalibrationGhostGraphQLField" = (
-        DaytimeCalibrationGhostGraphQLField("resolutionMode")
-    )
-    "Resolution mode of the sequence.  It also selects the Smart GCAL rows."
-
-    def fields(
-        self, *subfields: DaytimeCalibrationGhostGraphQLField
-    ) -> "DaytimeCalibrationGhostFields":
-        """Subfields should come from the DaytimeCalibrationGhostFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "DaytimeCalibrationGhostFields":
-        self._alias = alias
-        return self
-
-
-class DaytimeCalibrationGnirsFields(GraphQLField):
-    """GNIRS settings of a daytime calibration, shared by all its calibration sets."""
-
-    well_depth: "DaytimeCalibrationGnirsGraphQLField" = (
-        DaytimeCalibrationGnirsGraphQLField("wellDepth")
-    )
-    "Well depth of the sequence.  It also selects the Smart GCAL rows."
-
-    def fields(
-        self, *subfields: DaytimeCalibrationGnirsGraphQLField
-    ) -> "DaytimeCalibrationGnirsFields":
-        """Subfields should come from the DaytimeCalibrationGnirsFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "DaytimeCalibrationGnirsFields":
         self._alias = alias
         return self
 
@@ -4436,29 +4311,6 @@ class ExchangeFields(GraphQLField):
         return self
 
 
-class ExecutedStepsFields(GraphQLField):
-    """Steps that have been executed, by outcome.  A step counts once it has
-    finished, however it finished."""
-
-    successful: "ExecutedStepsGraphQLField" = ExecutedStepsGraphQLField("successful")
-    "Steps that completed or were stopped, and none of whose datasets has been\nmarked USABLE or FAIL (datasets not yet assessed count as passing)."
-    unsuccessful: "ExecutedStepsGraphQLField" = ExecutedStepsGraphQLField(
-        "unsuccessful"
-    )
-    "Steps that were aborted or abandoned, or that have a dataset marked USABLE or\nFAIL."
-    total: "ExecutedStepsGraphQLField" = ExecutedStepsGraphQLField("total")
-    "All executed steps: `successful` plus `unsuccessful`."
-
-    def fields(self, *subfields: ExecutedStepsGraphQLField) -> "ExecutedStepsFields":
-        """Subfields should come from the ExecutedStepsFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ExecutedStepsFields":
-        self._alias = alias
-        return self
-
-
 class ExecutionFields(GraphQLField):
     @classmethod
     def digest(cls) -> "CalculatedExecutionDigestFields":
@@ -4466,18 +4318,6 @@ class ExecutionFields(GraphQLField):
         If a sequence cannot be generated for this observation, `null` is returned
         along with warning messages."""
         return CalculatedExecutionDigestFields("digest")
-
-    @classmethod
-    def executed_steps(cls) -> "CalculatedExecutedStepsFields":
-        """The science sequence's steps of type SCIENCE that have been executed, by
-        outcome.  Calculated along with the `digest`, so that the executed count goes
-        with the remaining count in `digest.value.science.steps.science`: progress
-        through the sequence is `total` executed out of `total` plus remaining.
-        Acquisition steps and calibration steps (such as flats and arcs) are not
-        counted.  Observations without a sequence (for example visitor instrument
-        observations) have no executed steps.  Null, like `digest`, only if the
-        background calculation has no entry for the observation."""
-        return CalculatedExecutedStepsFields("executedSteps")
 
     execution_state: "ExecutionGraphQLField" = ExecutionGraphQLField("executionState")
     "Determines the execution state as a whole of this observation."
@@ -4607,7 +4447,6 @@ class ExecutionFields(GraphQLField):
         *subfields: Union[
             ExecutionGraphQLField,
             "AtomRecordSelectResultFields",
-            "CalculatedExecutedStepsFields",
             "CalculatedExecutionDigestFields",
             "CategorizedTimeFields",
             "DatasetSelectResultFields",
@@ -4669,12 +4508,6 @@ class ExecutionConfigFields(GraphQLField):
         `IGRINS2`."""
         return Igrins2ExecutionConfigFields("igrins2")
 
-    @classmethod
-    def scorpio(cls) -> "ScorpioExecutionConfigFields":
-        """SCORPIO execution config.  This will be null unless the `instrument` is
-        `SCORPIO`."""
-        return ScorpioExecutionConfigFields("scorpio")
-
     def fields(
         self,
         *subfields: Union[
@@ -4685,7 +4518,6 @@ class ExecutionConfigFields(GraphQLField):
             "GmosSouthExecutionConfigFields",
             "GnirsExecutionConfigFields",
             "Igrins2ExecutionConfigFields",
-            "ScorpioExecutionConfigFields",
         ],
     ) -> "ExecutionConfigFields":
         """Subfields should come from the ExecutionConfigFields class"""
@@ -6723,24 +6555,24 @@ class GmosNorthIfuFields(GraphQLField):
         return WavelengthDitherFields("explicitWavelengthDithers")
 
     @classmethod
-    def telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def telescope_configs(cls) -> "TelescopeConfigFields":
         """The telescope configuration at each spatial position the science steps cycle
         through, either explicitly specified in explicitTelescopeConfigs or else
         taken from defaultTelescopeConfigs.  The IFU has no slit to nod along, so
         these are plain offsets rather than slit telescope configurations."""
-        return TelescopeConfigSpecFields("telescopeConfigs")
+        return TelescopeConfigFields("telescopeConfigs")
 
     @classmethod
-    def default_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def default_telescope_configs(cls) -> "TelescopeConfigFields":
         """Default telescope configurations: a single guided position on target.  The
         IFU has a dedicated sky field, so it does not nod for background."""
-        return TelescopeConfigSpecFields("defaultTelescopeConfigs")
+        return TelescopeConfigFields("defaultTelescopeConfigs")
 
     @classmethod
-    def explicit_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def explicit_telescope_configs(cls) -> "TelescopeConfigFields":
         """Optional explicitly specified telescope configurations. If set it overrides
         the default."""
-        return TelescopeConfigSpecFields("explicitTelescopeConfigs")
+        return TelescopeConfigFields("explicitTelescopeConfigs")
 
     initial_grating: "GmosNorthIfuGraphQLField" = GmosNorthIfuGraphQLField(
         "initialGrating"
@@ -6771,7 +6603,7 @@ class GmosNorthIfuFields(GraphQLField):
             "ExposureTimeModeFields",
             "GmosIfuAnalysisFields",
             "GmosNorthIfuAcquisitionFields",
-            "TelescopeConfigSpecFields",
+            "TelescopeConfigFields",
             "WavelengthDitherFields",
             "WavelengthFields",
         ],
@@ -7230,23 +7062,23 @@ class GmosNorthMosFields(GraphQLField):
         return WavelengthDitherFields("explicitWavelengthDithers")
 
     @classmethod
-    def telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def telescope_configs(cls) -> "TelescopeConfigFields":
         """The telescope configuration at each spatial position the science steps cycle
         through, either explicitly specified in explicitTelescopeConfigs or else
         taken from defaultTelescopeConfigs.  A MOS mask has no single slit to nod
         along, so these are plain offsets rather than slit telescope configurations."""
-        return TelescopeConfigSpecFields("telescopeConfigs")
+        return TelescopeConfigFields("telescopeConfigs")
 
     @classmethod
-    def default_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def default_telescope_configs(cls) -> "TelescopeConfigFields":
         """Default telescope configurations: a single guided position on target."""
-        return TelescopeConfigSpecFields("defaultTelescopeConfigs")
+        return TelescopeConfigFields("defaultTelescopeConfigs")
 
     @classmethod
-    def explicit_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def explicit_telescope_configs(cls) -> "TelescopeConfigFields":
         """Optional explicitly specified telescope configurations. If set it overrides
         the default."""
-        return TelescopeConfigSpecFields("explicitTelescopeConfigs")
+        return TelescopeConfigFields("explicitTelescopeConfigs")
 
     initial_grating: "GmosNorthMosGraphQLField" = GmosNorthMosGraphQLField(
         "initialGrating"
@@ -7279,7 +7111,7 @@ class GmosNorthMosFields(GraphQLField):
             "ExposureTimeModeFields",
             "GmosCustomMaskFields",
             "GmosNorthMosAcquisitionFields",
-            "TelescopeConfigSpecFields",
+            "TelescopeConfigFields",
             "WavelengthDitherFields",
             "WavelengthFields",
         ],
@@ -7721,24 +7553,24 @@ class GmosSouthIfuFields(GraphQLField):
         return WavelengthDitherFields("explicitWavelengthDithers")
 
     @classmethod
-    def telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def telescope_configs(cls) -> "TelescopeConfigFields":
         """The telescope configuration at each spatial position the science steps cycle
         through, either explicitly specified in explicitTelescopeConfigs or else
         taken from defaultTelescopeConfigs.  The IFU has no slit to nod along, so
         these are plain offsets rather than slit telescope configurations."""
-        return TelescopeConfigSpecFields("telescopeConfigs")
+        return TelescopeConfigFields("telescopeConfigs")
 
     @classmethod
-    def default_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def default_telescope_configs(cls) -> "TelescopeConfigFields":
         """Default telescope configurations: a single guided position on target.  The
         IFU has a dedicated sky field, so it does not nod for background."""
-        return TelescopeConfigSpecFields("defaultTelescopeConfigs")
+        return TelescopeConfigFields("defaultTelescopeConfigs")
 
     @classmethod
-    def explicit_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def explicit_telescope_configs(cls) -> "TelescopeConfigFields":
         """Optional explicitly specified telescope configurations. If set it overrides
         the default."""
-        return TelescopeConfigSpecFields("explicitTelescopeConfigs")
+        return TelescopeConfigFields("explicitTelescopeConfigs")
 
     initial_grating: "GmosSouthIfuGraphQLField" = GmosSouthIfuGraphQLField(
         "initialGrating"
@@ -7769,7 +7601,7 @@ class GmosSouthIfuFields(GraphQLField):
             "ExposureTimeModeFields",
             "GmosIfuAnalysisFields",
             "GmosSouthIfuAcquisitionFields",
-            "TelescopeConfigSpecFields",
+            "TelescopeConfigFields",
             "WavelengthDitherFields",
             "WavelengthFields",
         ],
@@ -8228,23 +8060,23 @@ class GmosSouthMosFields(GraphQLField):
         return WavelengthDitherFields("explicitWavelengthDithers")
 
     @classmethod
-    def telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def telescope_configs(cls) -> "TelescopeConfigFields":
         """The telescope configuration at each spatial position the science steps cycle
         through, either explicitly specified in explicitTelescopeConfigs or else
         taken from defaultTelescopeConfigs.  A MOS mask has no single slit to nod
         along, so these are plain offsets rather than slit telescope configurations."""
-        return TelescopeConfigSpecFields("telescopeConfigs")
+        return TelescopeConfigFields("telescopeConfigs")
 
     @classmethod
-    def default_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def default_telescope_configs(cls) -> "TelescopeConfigFields":
         """Default telescope configurations: a single guided position on target."""
-        return TelescopeConfigSpecFields("defaultTelescopeConfigs")
+        return TelescopeConfigFields("defaultTelescopeConfigs")
 
     @classmethod
-    def explicit_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def explicit_telescope_configs(cls) -> "TelescopeConfigFields":
         """Optional explicitly specified telescope configurations. If set it overrides
         the default."""
-        return TelescopeConfigSpecFields("explicitTelescopeConfigs")
+        return TelescopeConfigFields("explicitTelescopeConfigs")
 
     initial_grating: "GmosSouthMosGraphQLField" = GmosSouthMosGraphQLField(
         "initialGrating"
@@ -8277,7 +8109,7 @@ class GmosSouthMosFields(GraphQLField):
             "ExposureTimeModeFields",
             "GmosCustomMaskFields",
             "GmosSouthMosAcquisitionFields",
-            "TelescopeConfigSpecFields",
+            "TelescopeConfigFields",
             "WavelengthDitherFields",
             "WavelengthFields",
         ],
@@ -8671,10 +8503,10 @@ class GnirsIfuFields(GraphQLField):
     initial_fpu: "GnirsIfuGraphQLField" = GnirsIfuGraphQLField("initialFpu")
 
     @classmethod
-    def telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def telescope_configs(cls) -> "TelescopeConfigFields":
         """Telescope configs (full p/q offsets). Unlike the long slit these have no derived
         default: they are seeded from the FPU at creation and then edited in place."""
-        return TelescopeConfigSpecFields("telescopeConfigs")
+        return TelescopeConfigFields("telescopeConfigs")
 
     filter_: "GnirsIfuGraphQLField" = GnirsIfuGraphQLField("filter")
     initial_filter: "GnirsIfuGraphQLField" = GnirsIfuGraphQLField("initialFilter")
@@ -8710,7 +8542,7 @@ class GnirsIfuFields(GraphQLField):
             GnirsIfuGraphQLField,
             "GnirsCentralWavelengthConfigFields",
             "GnirsSpectroscopyAcquisitionFields",
-            "TelescopeConfigSpecFields",
+            "TelescopeConfigFields",
             "TelluricTypeFields",
         ],
     ) -> "GnirsIfuFields":
@@ -9132,16 +8964,14 @@ class GnirsSpectroscopyIfuFields(GraphQLField):
     )
 
     @classmethod
-    def telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def telescope_configs(cls) -> "TelescopeConfigFields":
         """Telescope configs (full p/q offsets). Unlike the long slit these have no derived
         default: they are seeded from the FPU at creation and then edited in place."""
-        return TelescopeConfigSpecFields("telescopeConfigs")
+        return TelescopeConfigFields("telescopeConfigs")
 
     def fields(
         self,
-        *subfields: Union[
-            GnirsSpectroscopyIfuGraphQLField, "TelescopeConfigSpecFields"
-        ],
+        *subfields: Union[GnirsSpectroscopyIfuGraphQLField, "TelescopeConfigFields"],
     ) -> "GnirsSpectroscopyIfuFields":
         """Subfields should come from the GnirsSpectroscopyIfuFields class"""
         self._subfields.extend(subfields)
@@ -9343,18 +9173,6 @@ class GroupFields(GraphQLField):
         return GroupElementFields("elements", arguments=cleared_arguments)
 
     @classmethod
-    def all_elements(cls, include_deleted: bool) -> "GroupElementFields":
-        """All elements under this group at any depth, as a flat list in which each
-        element carries its direct parent.  This group itself is not included."""
-        arguments: dict[str, dict[str, Any]] = {
-            "includeDeleted": {"type": "Boolean!", "value": include_deleted}
-        }
-        cleared_arguments = {
-            key: value for key, value in arguments.items() if value["value"] is not None
-        }
-        return GroupElementFields("allElements", arguments=cleared_arguments)
-
-    @classmethod
     def time_estimate_range(cls) -> "CalculatedCategorizedTimeRangeFields":
         """Remaining execution time estimate range, assuming it can be calculated.  In
         order for an observation to have an estimate, it must be fully defined such
@@ -9387,20 +9205,6 @@ class GroupFields(GraphQLField):
         `CalculatedGroupStanding`.  Null for a deleted group."""
         return CalculatedGroupStandingFields("standing")
 
-    @classmethod
-    def waivers(cls, include_revoked: bool) -> "GroupConstraintWaiverFields":
-        """The waivers granted for violations of the group's constraints, by
-        `waiveGroupConstraint`, in the order granted.  Revoked waivers are left out
-        unless `includeRevoked` is set.  A waiver applies only while its violation is
-        found, when it is listed in the progress's `waived`."""
-        arguments: dict[str, dict[str, Any]] = {
-            "includeRevoked": {"type": "Boolean!", "value": include_revoked}
-        }
-        cleared_arguments = {
-            key: value for key, value in arguments.items() if value["value"] is not None
-        }
-        return GroupConstraintWaiverFields("waivers", arguments=cleared_arguments)
-
     existence: "GroupGraphQLField" = GroupGraphQLField("existence")
     system: "GroupGraphQLField" = GroupGraphQLField("system")
     "This group is managed by the system and not user-editable"
@@ -9414,7 +9218,6 @@ class GroupFields(GraphQLField):
             "CalculatedBandedTimeFields",
             "CalculatedCategorizedTimeRangeFields",
             "CalculatedGroupStandingFields",
-            "GroupConstraintWaiverFields",
             "GroupElementFields",
             "GroupProgressFields",
             "ProgramFields",
@@ -9426,97 +9229,6 @@ class GroupFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "GroupFields":
-        self._alias = alias
-        return self
-
-
-class GroupConstraintViolationFields(GraphQLField):
-    """One particular violation of a group's constraints: its kind and where in the
-    group it happened.  Which of `element`, `night` and `subgroupId` is set depends
-    on the `code`; the others are null."""
-
-    code: "GroupConstraintViolationGraphQLField" = GroupConstraintViolationGraphQLField(
-        "code"
-    )
-    "The kind of violation."
-
-    @classmethod
-    def element(cls) -> "GroupElementIdFields":
-        """For `ORDER`, the element that completed before an earlier one.  For
-        `MINIMUM_INTERVAL` and `MAXIMUM_INTERVAL`, the element whose completion the
-        interval is measured from."""
-        return GroupElementIdFields("element")
-
-    @classmethod
-    def night(cls) -> "ObservingNightFields":
-        """For `SAME_NIGHT`, the night whose completions didn't finish the group.  For
-        `OBSERVATIONS_PER_NIGHT_MINIMUM` and `OBSERVATIONS_PER_NIGHT_MAXIMUM`, the
-        night with too few or too many."""
-        return ObservingNightFields("night")
-
-    subgroup_id: "GroupConstraintViolationGraphQLField" = (
-        GroupConstraintViolationGraphQLField("subgroupId")
-    )
-    "For `SUBGROUP_UNSCHEDULABLE`, the subgroup."
-
-    def fields(
-        self,
-        *subfields: Union[
-            GroupConstraintViolationGraphQLField,
-            "GroupElementIdFields",
-            "ObservingNightFields",
-        ],
-    ) -> "GroupConstraintViolationFields":
-        """Subfields should come from the GroupConstraintViolationFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "GroupConstraintViolationFields":
-        self._alias = alias
-        return self
-
-
-class GroupConstraintWaiverFields(GraphQLField):
-    """The acceptance of one violation of a group's constraints, say because the PI
-    judged data taken at the wrong time usable.  A waived violation no longer
-    counts against the group, while the constraint itself stays as written, so
-    that any other violation is still caught.  A waiver is granted only for a
-    violation that has happened.  A revoked waiver is kept, but no longer applies."""
-
-    id: "GroupConstraintWaiverGraphQLField" = GroupConstraintWaiverGraphQLField("id")
-    group_id: "GroupConstraintWaiverGraphQLField" = GroupConstraintWaiverGraphQLField(
-        "groupId"
-    )
-    "The group whose violation is accepted."
-
-    @classmethod
-    def violation(cls) -> "GroupConstraintViolationFields":
-        """The violation accepted."""
-        return GroupConstraintViolationFields("violation")
-
-    @classmethod
-    def granted(cls) -> "AttributionFields":
-        """Who granted the waiver, when, and why the violation was accepted, if they said."""
-        return AttributionFields("granted")
-
-    @classmethod
-    def revoked(cls) -> "AttributionFields":
-        """Who revoked the waiver, when and why, if it has been revoked."""
-        return AttributionFields("revoked")
-
-    def fields(
-        self,
-        *subfields: Union[
-            GroupConstraintWaiverGraphQLField,
-            "AttributionFields",
-            "GroupConstraintViolationFields",
-        ],
-    ) -> "GroupConstraintWaiverFields":
-        """Subfields should come from the GroupConstraintWaiverFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "GroupConstraintWaiverFields":
         self._alias = alias
         return self
 
@@ -9548,24 +9260,6 @@ class GroupElementFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "GroupElementFields":
-        self._alias = alias
-        return self
-
-
-class GroupElementIdFields(GraphQLField):
-    """An element of a group: a subgroup or an observation.  Exactly one is set."""
-
-    group_id: "GroupElementIdGraphQLField" = GroupElementIdGraphQLField("groupId")
-    observation_id: "GroupElementIdGraphQLField" = GroupElementIdGraphQLField(
-        "observationId"
-    )
-
-    def fields(self, *subfields: GroupElementIdGraphQLField) -> "GroupElementIdFields":
-        """Subfields should come from the GroupElementIdFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "GroupElementIdFields":
         self._alias = alias
         return self
 
@@ -9611,57 +9305,17 @@ class GroupProgressFields(GraphQLField):
         and its constraints restrict the timing."""
         return GroupWindowFields("nextWindow")
 
-    @classmethod
-    def violations(cls) -> "GroupConstraintViolationFields":
-        """Why the group can no longer be completed: the violations of its constraints
-        that no waiver accepts.  Empty unless unschedulable.  A subgroup's own
-        violations are on its own `progress`."""
-        return GroupConstraintViolationFields("violations")
-
-    @classmethod
-    def waived(cls) -> "GroupConstraintWaiverFields":
-        """The waivers that accept violations of the group's constraints which would
-        otherwise make it unschedulable.  An ongoing, complete or unschedulable group
-        may have them."""
-        return GroupConstraintWaiverFields("waived")
+    violations: "GroupProgressGraphQLField" = GroupProgressGraphQLField("violations")
+    "Why the group can no longer be completed: the constraints it can no longer\nmeet.  Empty unless unschedulable.  A subgroup's own violations are on its\nown `progress`."
 
     def fields(
-        self,
-        *subfields: Union[
-            GroupProgressGraphQLField,
-            "GroupConstraintViolationFields",
-            "GroupConstraintWaiverFields",
-            "GroupWindowFields",
-        ],
+        self, *subfields: Union[GroupProgressGraphQLField, "GroupWindowFields"]
     ) -> "GroupProgressFields":
         """Subfields should come from the GroupProgressFields class"""
         self._subfields.extend(subfields)
         return self
 
     def alias(self, alias: str) -> "GroupProgressFields":
-        self._alias = alias
-        return self
-
-
-class GroupSelectResultFields(GraphQLField):
-    """The matching groups, limited to a maximum of 1000 entries."""
-
-    @classmethod
-    def matches(cls) -> "GroupFields":
-        """Matching groups up to the return size limit of 1000."""
-        return GroupFields("matches")
-
-    has_more: "GroupSelectResultGraphQLField" = GroupSelectResultGraphQLField("hasMore")
-    "`true` when there were additional matches that were not returned."
-
-    def fields(
-        self, *subfields: Union[GroupSelectResultGraphQLField, "GroupFields"]
-    ) -> "GroupSelectResultFields":
-        """Subfields should come from the GroupSelectResultFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "GroupSelectResultFields":
         self._alias = alias
         return self
 
@@ -9864,36 +9518,6 @@ class GuideTargetFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "GuideTargetFields":
-        self._alias = alias
-        return self
-
-
-class GuideTargetSelectionFields(GraphQLField):
-    """The guide target selected by hand for an observation. Exactly one field is set."""
-
-    catalog_name: "GuideTargetSelectionGraphQLField" = GuideTargetSelectionGraphQLField(
-        "catalogName"
-    )
-    'The catalog name of the selected star, for example "Gaia DR3 123". The name\ncarries the catalog and its release.'
-
-    @classmethod
-    def observation_target(cls) -> "ObservationGuideTargetSelectionFields":
-        """Set when the observation guides on one of its own targets. Today these are its
-        science targets, sidereal or non-sidereal, usable behind Altair, where the
-        AOWFS guides on axis."""
-        return ObservationGuideTargetSelectionFields("observationTarget")
-
-    def fields(
-        self,
-        *subfields: Union[
-            GuideTargetSelectionGraphQLField, "ObservationGuideTargetSelectionFields"
-        ],
-    ) -> "GuideTargetSelectionFields":
-        """Subfields should come from the GuideTargetSelectionFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "GuideTargetSelectionFields":
         self._alias = alias
         return self
 
@@ -10259,7 +9883,7 @@ class Igrins2SvcConfigFields(GraphQLField):
 
     @classmethod
     def default_exposure(cls) -> "TimeSpanFields":
-        """Default SVC exposure time (1.63 s)."""
+        """Default SVC exposure time (3.08 s)."""
         return TimeSpanFields("defaultExposure")
 
     @classmethod
@@ -10268,26 +9892,26 @@ class Igrins2SvcConfigFields(GraphQLField):
         return TimeSpanFields("explicitExposure")
 
     @classmethod
-    def telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def telescope_configs(cls) -> "TelescopeConfigFields":
         """Effective SVC telescope configs (explicit override coalesced with the default)."""
-        return TelescopeConfigSpecFields("telescopeConfigs")
+        return TelescopeConfigFields("telescopeConfigs")
 
     @classmethod
-    def default_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def default_telescope_configs(cls) -> "TelescopeConfigFields":
         """Default SVC telescope configs: the p-offset dither (0,0) and (5,0) arcsec,
         both guided."""
-        return TelescopeConfigSpecFields("defaultTelescopeConfigs")
+        return TelescopeConfigFields("defaultTelescopeConfigs")
 
     @classmethod
-    def explicit_telescope_configs(cls) -> "TelescopeConfigSpecFields":
+    def explicit_telescope_configs(cls) -> "TelescopeConfigFields":
         """Optional explicitly specified SVC telescope configs. If set they override the
         default."""
-        return TelescopeConfigSpecFields("explicitTelescopeConfigs")
+        return TelescopeConfigFields("explicitTelescopeConfigs")
 
     def fields(
         self,
         *subfields: Union[
-            Igrins2SvcConfigGraphQLField, "TelescopeConfigSpecFields", "TimeSpanFields"
+            Igrins2SvcConfigGraphQLField, "TelescopeConfigFields", "TimeSpanFields"
         ],
     ) -> "Igrins2SvcConfigFields":
         """Subfields should come from the Igrins2SvcConfigFields class"""
@@ -11008,8 +10632,8 @@ class ItcResultSetFields(GraphQLField):
 
 class ItcScienceOnlySpectroscopyFields(GraphQLField):
     """ITC results for spectroscopy observations that have no acquisition estimate:
-    IGRINS-2.  Its SVC acquisition sequence, when present, uses the SVC exposure
-    time configuration."""
+    IGRINS-2, GMOS MOS and Flamingos 2 MOS.  For IGRINS-2 the SVC acquisition
+    sequence, when present, uses the SVC exposure time configuration."""
 
     itc_type: "ItcScienceOnlySpectroscopyGraphQLField" = (
         ItcScienceOnlySpectroscopyGraphQLField("itcType")
@@ -11419,31 +11043,6 @@ class MonitoringProgramReferenceFields(GraphQLField):
         return self
 
 
-class MosMaskSelectResultFields(GraphQLField):
-    """The matching MOS mask attachments, limited to a maximum of 1000 entries."""
-
-    @classmethod
-    def matches(cls) -> "AttachmentFields":
-        """Matching MOS mask attachments up to the return size limit of 1000."""
-        return AttachmentFields("matches")
-
-    has_more: "MosMaskSelectResultGraphQLField" = MosMaskSelectResultGraphQLField(
-        "hasMore"
-    )
-    "`true` when there were additional matches that were not returned."
-
-    def fields(
-        self, *subfields: Union[MosMaskSelectResultGraphQLField, "AttachmentFields"]
-    ) -> "MosMaskSelectResultFields":
-        """Subfields should come from the MosMaskSelectResultFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "MosMaskSelectResultFields":
-        self._alias = alias
-        return self
-
-
 class NonsiderealFields(GraphQLField):
     des: "NonsiderealGraphQLField" = NonsiderealGraphQLField("des")
     "Human readable designation that discriminates among ephemeris keys of the same type."
@@ -11638,26 +11237,6 @@ class ObservationFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "ObservationFields":
-        self._alias = alias
-        return self
-
-
-class ObservationGuideTargetSelectionFields(GraphQLField):
-    """The observation target an observation guides on."""
-
-    target_id: "ObservationGuideTargetSelectionGraphQLField" = (
-        ObservationGuideTargetSelectionGraphQLField("targetId")
-    )
-    "The id of the target, or null for the observation's only science target.\nWithout an id the selection is an error when the guide star is resolved if the\nobservation has more than one science target. An id that is not one of the\nobservation's science targets makes the selection unusable."
-
-    def fields(
-        self, *subfields: ObservationGuideTargetSelectionGraphQLField
-    ) -> "ObservationGuideTargetSelectionFields":
-        """Subfields should come from the ObservationGuideTargetSelectionFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ObservationGuideTargetSelectionFields":
         self._alias = alias
         return self
 
@@ -11981,11 +11560,6 @@ class ObservingModeFields(GraphQLField):
         return Igrins2LongSlitFields("igrins2LongSlit")
 
     @classmethod
-    def scorpio_long_slit(cls) -> "ScorpioLongSlitFields":
-        """SCORPIO Long Slit mode"""
-        return ScorpioLongSlitFields("scorpioLongSlit")
-
-    @classmethod
     def visitor(cls) -> "VisitorFields":
         return VisitorFields("visitor")
 
@@ -12012,7 +11586,6 @@ class ObservingModeFields(GraphQLField):
             "GnirsLongSlitFields",
             "GnirsSpectroscopyFields",
             "Igrins2LongSlitFields",
-            "ScorpioLongSlitFields",
             "VisitorFields",
         ],
     ) -> "ObservingModeFields":
@@ -12103,23 +11676,6 @@ class ObservingModeGroupSelectResultFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "ObservingModeGroupSelectResultFields":
-        self._alias = alias
-        return self
-
-
-class ObservingNightFields(GraphQLField):
-    """An observing night at a site."""
-
-    site: "ObservingNightGraphQLField" = ObservingNightGraphQLField("site")
-    date: "ObservingNightGraphQLField" = ObservingNightGraphQLField("date")
-    "The local date on which the night ends.  A night runs from 14:00 local time\non the day before to 14:00 on this date."
-
-    def fields(self, *subfields: ObservingNightGraphQLField) -> "ObservingNightFields":
-        """Subfields should come from the ObservingNightFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ObservingNightFields":
         self._alias = alias
         return self
 
@@ -13551,27 +13107,6 @@ class ResetAcquisitionResultFields(GraphQLField):
         return self
 
 
-class RevokeGroupConstraintWaiverResultFields(GraphQLField):
-    @classmethod
-    def waiver(cls) -> "GroupConstraintWaiverFields":
-        """The revoked waiver."""
-        return GroupConstraintWaiverFields("waiver")
-
-    def fields(
-        self,
-        *subfields: Union[
-            RevokeGroupConstraintWaiverResultGraphQLField, "GroupConstraintWaiverFields"
-        ],
-    ) -> "RevokeGroupConstraintWaiverResultFields":
-        """Subfields should come from the RevokeGroupConstraintWaiverResultFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "RevokeGroupConstraintWaiverResultFields":
-        self._alias = alias
-        return self
-
-
 class RevokeUserInvitationResultFields(GraphQLField):
     @classmethod
     def invitation(cls) -> "UserInvitationFields":
@@ -13752,294 +13287,6 @@ class ScienceRequirementsFields(GraphQLField):
         return self
 
 
-class ScorpioAtomFields(GraphQLField):
-    """SCORPIO atom, a collection of steps that should be executed in their entirety"""
-
-    id: "ScorpioAtomGraphQLField" = ScorpioAtomGraphQLField("id")
-    "Atom id"
-    description: "ScorpioAtomGraphQLField" = ScorpioAtomGraphQLField("description")
-    "Optional description of the atom."
-    observe_class: "ScorpioAtomGraphQLField" = ScorpioAtomGraphQLField("observeClass")
-    "Observe class for this atom as a whole (combined observe class for each of\nits steps)."
-
-    @classmethod
-    def steps(cls) -> "ScorpioStepFields":
-        """Individual steps that comprise the atom"""
-        return ScorpioStepFields("steps")
-
-    def fields(
-        self, *subfields: Union[ScorpioAtomGraphQLField, "ScorpioStepFields"]
-    ) -> "ScorpioAtomFields":
-        """Subfields should come from the ScorpioAtomFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ScorpioAtomFields":
-        self._alias = alias
-        return self
-
-
-class ScorpioDynamicFields(GraphQLField):
-    """SCORPIO instrument configuration for a single step.  Only the visible channels
-    and the long slit are represented.  A channel that is off is null."""
-
-    @classmethod
-    def g(cls) -> "ScorpioVisChannelFields":
-        return ScorpioVisChannelFields("g")
-
-    @classmethod
-    def r(cls) -> "ScorpioVisChannelFields":
-        return ScorpioVisChannelFields("r")
-
-    @classmethod
-    def i(cls) -> "ScorpioVisChannelFields":
-        return ScorpioVisChannelFields("i")
-
-    @classmethod
-    def z(cls) -> "ScorpioVisChannelFields":
-        return ScorpioVisChannelFields("z")
-
-    fpu: "ScorpioDynamicGraphQLField" = ScorpioDynamicGraphQLField("fpu")
-    disperser: "ScorpioDynamicGraphQLField" = ScorpioDynamicGraphQLField("disperser")
-
-    def fields(
-        self, *subfields: Union[ScorpioDynamicGraphQLField, "ScorpioVisChannelFields"]
-    ) -> "ScorpioDynamicFields":
-        """Subfields should come from the ScorpioDynamicFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ScorpioDynamicFields":
-        self._alias = alias
-        return self
-
-
-class ScorpioExecutionConfigFields(GraphQLField):
-    """SCORPIO Execution Config"""
-
-    @classmethod
-    def static(cls) -> "ScorpioStaticFields":
-        """SCORPIO static configuration"""
-        return ScorpioStaticFields("static")
-
-    @classmethod
-    def science(cls) -> "ScorpioExecutionSequenceFields":
-        """SCORPIO science execution"""
-        return ScorpioExecutionSequenceFields("science")
-
-    def fields(
-        self,
-        *subfields: Union[
-            ScorpioExecutionConfigGraphQLField,
-            "ScorpioExecutionSequenceFields",
-            "ScorpioStaticFields",
-        ],
-    ) -> "ScorpioExecutionConfigFields":
-        """Subfields should come from the ScorpioExecutionConfigFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ScorpioExecutionConfigFields":
-        self._alias = alias
-        return self
-
-
-class ScorpioExecutionSequenceFields(GraphQLField):
-    """Next atom to execute and potential future atoms."""
-
-    @classmethod
-    def next_atom(cls) -> "ScorpioAtomFields":
-        """Next atom to execute."""
-        return ScorpioAtomFields("nextAtom")
-
-    @classmethod
-    def possible_future(cls) -> "ScorpioAtomFields":
-        """(Prefix of the) remaining atoms to execute, if any."""
-        return ScorpioAtomFields("possibleFuture")
-
-    has_more: "ScorpioExecutionSequenceGraphQLField" = (
-        ScorpioExecutionSequenceGraphQLField("hasMore")
-    )
-    "Whether there are more anticipated atoms than those that appear in\n'possibleFuture'."
-
-    def fields(
-        self,
-        *subfields: Union[ScorpioExecutionSequenceGraphQLField, "ScorpioAtomFields"],
-    ) -> "ScorpioExecutionSequenceFields":
-        """Subfields should come from the ScorpioExecutionSequenceFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ScorpioExecutionSequenceFields":
-        self._alias = alias
-        return self
-
-
-class ScorpioLongSlitFields(GraphQLField):
-    """SCORPIO Long Slit mode.  Only the visible arm is configured, with one exposure
-    time mode for each of its channels."""
-
-    fpu: "ScorpioLongSlitGraphQLField" = ScorpioLongSlitGraphQLField("fpu")
-    "The long slit."
-    channel_selection: "ScorpioLongSlitGraphQLField" = ScorpioLongSlitGraphQLField(
-        "channelSelection"
-    )
-    "The arms used for science.  Only VIS_ONLY is currently supported."
-
-    @classmethod
-    def g(cls) -> "ExposureTimeModeFields":
-        """Exposure time mode of the g channel.  It has the same exposure time and count
-        as r, which shares its detector controller."""
-        return ExposureTimeModeFields("g")
-
-    @classmethod
-    def r(cls) -> "ExposureTimeModeFields":
-        """Exposure time mode of the r channel.  It has the same exposure time and count
-        as g, which shares its detector controller."""
-        return ExposureTimeModeFields("r")
-
-    @classmethod
-    def i(cls) -> "ExposureTimeModeFields":
-        """Exposure time mode of the i channel.  It has the same exposure time and count
-        as z, which shares its detector controller."""
-        return ExposureTimeModeFields("i")
-
-    @classmethod
-    def z(cls) -> "ExposureTimeModeFields":
-        """Exposure time mode of the z channel.  It has the same exposure time and count
-        as i, which shares its detector controller."""
-        return ExposureTimeModeFields("z")
-
-    @classmethod
-    def telescope_configs(cls) -> "SlitTelescopeConfigsFields":
-        """Effective telescope configs (explicit override coalesced with the default)."""
-        return SlitTelescopeConfigsFields("telescopeConfigs")
-
-    @classmethod
-    def default_telescope_configs(cls) -> "SlitTelescopeConfigsFields":
-        """Default telescope configs: four positions along the slit,
-        q = 0, -15, +15, 0 arcsec, all guided."""
-        return SlitTelescopeConfigsFields("defaultTelescopeConfigs")
-
-    @classmethod
-    def explicit_telescope_configs(cls) -> "SlitTelescopeConfigsFields":
-        """Optional explicitly specified telescope configs. If set they override the
-        default."""
-        return SlitTelescopeConfigsFields("explicitTelescopeConfigs")
-
-    repeats: "ScorpioLongSlitGraphQLField" = ScorpioLongSlitGraphQLField("repeats")
-    "Number of passes over the telescope configs (nod-and-read).  Defaults to 1."
-
-    def fields(
-        self,
-        *subfields: Union[
-            ScorpioLongSlitGraphQLField,
-            "ExposureTimeModeFields",
-            "SlitTelescopeConfigsFields",
-        ],
-    ) -> "ScorpioLongSlitFields":
-        """Subfields should come from the ScorpioLongSlitFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ScorpioLongSlitFields":
-        self._alias = alias
-        return self
-
-
-class ScorpioStaticFields(GraphQLField):
-    """SCORPIO configuration that applies across all steps."""
-
-    channel_selection: "ScorpioStaticGraphQLField" = ScorpioStaticGraphQLField(
-        "channelSelection"
-    )
-
-    def fields(self, *subfields: ScorpioStaticGraphQLField) -> "ScorpioStaticFields":
-        """Subfields should come from the ScorpioStaticFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ScorpioStaticFields":
-        self._alias = alias
-        return self
-
-
-class ScorpioStepFields(GraphQLField):
-    """SCORPIO step with potential breakpoint."""
-
-    @classmethod
-    def instrument_config(cls) -> "ScorpioDynamicFields":
-        """Instrument configuration for this step"""
-        return ScorpioDynamicFields("instrumentConfig")
-
-    id: "ScorpioStepGraphQLField" = ScorpioStepGraphQLField("id")
-    "Step id"
-    breakpoint: "ScorpioStepGraphQLField" = ScorpioStepGraphQLField("breakpoint")
-    "Whether to pause before the execution of this step"
-
-    @classmethod
-    def step_config(cls) -> "StepConfigInterface":
-        """The sequence step itself"""
-        return StepConfigInterface("stepConfig")
-
-    @classmethod
-    def telescope_config(cls) -> "TelescopeConfigFields":
-        """The telescope configuration at this step."""
-        return TelescopeConfigFields("telescopeConfig")
-
-    @classmethod
-    def estimate(cls) -> "StepEstimateFields":
-        """Time estimate for this step's execution"""
-        return StepEstimateFields("estimate")
-
-    observe_class: "ScorpioStepGraphQLField" = ScorpioStepGraphQLField("observeClass")
-    "Observe class for this step"
-
-    def fields(
-        self,
-        *subfields: Union[
-            ScorpioStepGraphQLField,
-            "ScorpioDynamicFields",
-            "StepConfigInterface",
-            "StepEstimateFields",
-            "TelescopeConfigFields",
-        ],
-    ) -> "ScorpioStepFields":
-        """Subfields should come from the ScorpioStepFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ScorpioStepFields":
-        self._alias = alias
-        return self
-
-
-class ScorpioVisChannelFields(GraphQLField):
-    """SCORPIO visible channel configuration for a single step."""
-
-    @classmethod
-    def exposure_time(cls) -> "TimeSpanFields":
-        return TimeSpanFields("exposureTime")
-
-    exposure_count: "ScorpioVisChannelGraphQLField" = ScorpioVisChannelGraphQLField(
-        "exposureCount"
-    )
-    readout_mode: "ScorpioVisChannelGraphQLField" = ScorpioVisChannelGraphQLField(
-        "readoutMode"
-    )
-
-    def fields(
-        self, *subfields: Union[ScorpioVisChannelGraphQLField, "TimeSpanFields"]
-    ) -> "ScorpioVisChannelFields":
-        """Subfields should come from the ScorpioVisChannelFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "ScorpioVisChannelFields":
-        self._alias = alias
-        return self
-
-
 class SequenceDigestFields(GraphQLField):
     observe_class: "SequenceDigestGraphQLField" = SequenceDigestGraphQLField(
         "observeClass"
@@ -14172,21 +13419,22 @@ class SetAllocationsResultFields(GraphQLField):
         return self
 
 
-class SetGuideTargetResultFields(GraphQLField):
-    """The result of selecting the guide target of an observation."""
+class SetGuideTargetNameResultFields(GraphQLField):
+    """The result of setting the guide target name for an observation."""
 
     @classmethod
     def observation(cls) -> "ObservationFields":
         return ObservationFields("observation")
 
     def fields(
-        self, *subfields: Union[SetGuideTargetResultGraphQLField, "ObservationFields"]
-    ) -> "SetGuideTargetResultFields":
-        """Subfields should come from the SetGuideTargetResultFields class"""
+        self,
+        *subfields: Union[SetGuideTargetNameResultGraphQLField, "ObservationFields"],
+    ) -> "SetGuideTargetNameResultFields":
+        """Subfields should come from the SetGuideTargetNameResultFields class"""
         self._subfields.extend(subfields)
         return self
 
-    def alias(self, alias: str) -> "SetGuideTargetResultFields":
+    def alias(self, alias: str) -> "SetGuideTargetNameResultFields":
         self._alias = alias
         return self
 
@@ -14469,15 +13717,15 @@ class SlitTelescopeConfigsFields(GraphQLField):
         return TelescopeConfigAlongSlitFields("alongSlit")
 
     @classmethod
-    def to_sky(cls) -> "TelescopeConfigSpecFields":
-        return TelescopeConfigSpecFields("toSky")
+    def to_sky(cls) -> "TelescopeConfigFields":
+        return TelescopeConfigFields("toSky")
 
     def fields(
         self,
         *subfields: Union[
             SlitTelescopeConfigsGraphQLField,
             "TelescopeConfigAlongSlitFields",
-            "TelescopeConfigSpecFields",
+            "TelescopeConfigFields",
         ],
     ) -> "SlitTelescopeConfigsFields":
         """Subfields should come from the SlitTelescopeConfigsFields class"""
@@ -15264,12 +14512,6 @@ class StepRecordFields(GraphQLField):
         unless the `instrument` discriminator is "GNIRS"."""
         return GnirsDynamicFields("gnirs")
 
-    @classmethod
-    def scorpio(cls) -> "ScorpioDynamicFields":
-        """SCORPIO instrument configuration for this step, if any.  This will be null
-        unless the `instrument` discriminator is "SCORPIO"."""
-        return ScorpioDynamicFields("scorpio")
-
     def fields(
         self,
         *subfields: Union[
@@ -15283,7 +14525,6 @@ class StepRecordFields(GraphQLField):
             "GmosSouthDynamicFields",
             "GnirsDynamicFields",
             "Igrins2DynamicFields",
-            "ScorpioDynamicFields",
             "StepConfigInterface",
             "TelescopeConfigFields",
             "TimeSpanFields",
@@ -15664,17 +14905,12 @@ class TargetEnvironmentFields(GraphQLField):
     @classmethod
     def guide_environment(cls) -> "GuideEnvironmentFields":
         """The guide target(s) and related information.
-        If a guide target has been selected via `setGuideTarget`, that target will be
-        returned. If it is not found or not usable, an error naming it will be
+        If a guide target has been selected via `setGuideTargetName`, that target will
+        be returned. If it is not found or not usable, an error naming it will be
         returned; select another guide target or clear the selection to return to
         automatic selection. A selection is never discarded by observation or target
-        changes. An observation target selected without a target id is an error if the
-        observation has more than one science target. If no guide target has been
-        selected, Gaia will be searched for the best guide target available and,
-        behind Altair, the science targets are also considered. An observation target,
-        sidereal or non-sidereal, is returned as the target it is, so the telescope
-        follows it. An unguided observation has no guide targets and is not searched
-        for any."""
+        changes. If no guide target has been selected, Gaia will be searched for the
+        best guide target available."""
         return GuideEnvironmentFields("guideEnvironment")
 
     @classmethod
@@ -15683,8 +14919,7 @@ class TargetEnvironmentFields(GraphQLField):
     ) -> "GuideAvailabilityPeriodFields":
         """Availability of guide stars during a specified time range.
         There can be multiple `GuideAvailabilityPeriod`s returned if availability changes over the time
-        range. In this case, the `end` of one period will be the same as the `start` of the next period.
-        An unguided observation has no periods."""
+        range. In this case, the `end` of one period will be the same as the `start` of the next period."""
         arguments: dict[str, dict[str, Any]] = {
             "start": {"type": "Timestamp!", "value": start},
             "end": {"type": "Timestamp!", "value": end},
@@ -15704,16 +14939,7 @@ class TargetEnvironmentFields(GraphQLField):
     guide_target_name: "TargetEnvironmentGraphQLField" = TargetEnvironmentGraphQLField(
         "guideTargetName"
     )
-    "The name of the catalog guide star, if any, selected by `setGuideTarget`; null\nwhen the selection is automatic or an observation target.\nThe selection is returned until it is cleared or replaced, whether or not the\nstar is usable with the current observation settings."
-
-    @classmethod
-    def guide_target_selection(cls) -> "GuideTargetSelectionFields":
-        """The guide target, if any, selected by hand with `setGuideTarget`; null when
-        the selection is automatic. The selection is returned until it is cleared or
-        replaced, whether or not the star is usable with the current observation
-        settings."""
-        return GuideTargetSelectionFields("guideTargetSelection")
-
+    "The name of the guide target, if any, selected by `setGuideTargetName`. The\nselection is returned until it is cleared or replaced, whether or not the\nstar is usable with the current observation settings."
     use_blind_offset: "TargetEnvironmentGraphQLField" = TargetEnvironmentGraphQLField(
         "useBlindOffset"
     )
@@ -15760,7 +14986,6 @@ class TargetEnvironmentFields(GraphQLField):
             "CoordinatesFields",
             "GuideAvailabilityPeriodFields",
             "GuideEnvironmentFields",
-            "GuideTargetSelectionFields",
             "TargetFields",
         ],
     ) -> "TargetEnvironmentFields":
@@ -15886,8 +15111,6 @@ class TelescopeConfigFields(GraphQLField):
 
     guiding: "TelescopeConfigGraphQLField" = TelescopeConfigGraphQLField("guiding")
     "Guide State (whether guiding is enabled for this step)"
-    purpose: "TelescopeConfigGraphQLField" = TelescopeConfigGraphQLField("purpose")
-    "What the position is for: observing the object or the sky.  Only object\npositions count toward the exposures an observation requests."
 
     def fields(
         self, *subfields: Union[TelescopeConfigGraphQLField, "OffsetFields"]
@@ -15911,10 +15134,6 @@ class TelescopeConfigAlongSlitFields(GraphQLField):
     guiding: "TelescopeConfigAlongSlitGraphQLField" = (
         TelescopeConfigAlongSlitGraphQLField("guiding")
     )
-    explicit_purpose: "TelescopeConfigAlongSlitGraphQLField" = (
-        TelescopeConfigAlongSlitGraphQLField("explicitPurpose")
-    )
-    "The purpose, if specified explicitly.  Null when it is derived from the\nslit geometry."
 
     def fields(
         self, *subfields: Union[TelescopeConfigAlongSlitGraphQLField, "OffsetQFields"]
@@ -15970,40 +15189,6 @@ class TelescopeConfigGeneratorFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "TelescopeConfigGeneratorFields":
-        self._alias = alias
-        return self
-
-
-class TelescopeConfigSpecFields(GraphQLField):
-    """A user-specified telescope position in an observation's offset pattern.  The
-    purpose may be left unspecified, in which case it is derived from the
-    instrument geometry: a position is on the object when the target falls inside
-    (or on the edge of) the slit or IFU field.  This applies to IGRINS-2, GNIRS,
-    Flamingos 2 and SCORPIO; other modes (e.g., GMOS, GHOST) treat a position with
-    no explicit purpose as on the object."""
-
-    @classmethod
-    def offset(cls) -> "OffsetFields":
-        """Offset"""
-        return OffsetFields("offset")
-
-    guiding: "TelescopeConfigSpecGraphQLField" = TelescopeConfigSpecGraphQLField(
-        "guiding"
-    )
-    "Guide State (whether guiding is enabled at this position)"
-    explicit_purpose: "TelescopeConfigSpecGraphQLField" = (
-        TelescopeConfigSpecGraphQLField("explicitPurpose")
-    )
-    "The purpose, if specified explicitly.  Null when it is derived (see\n`TelescopeConfigSpec`)."
-
-    def fields(
-        self, *subfields: Union[TelescopeConfigSpecGraphQLField, "OffsetFields"]
-    ) -> "TelescopeConfigSpecFields":
-        """Subfields should come from the TelescopeConfigSpecFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "TelescopeConfigSpecFields":
         self._alias = alias
         return self
 
@@ -16223,13 +15408,6 @@ class TimeChargeInvoiceFields(GraphQLField):
         """Final time charge once discounts and corrections have been applied to the
         initial 'executionTime'."""
         return CategorizedTimeFields("finalCharge")
-
-    rules_version: "TimeChargeInvoiceGraphQLField" = TimeChargeInvoiceGraphQLField(
-        "rulesVersion"
-    )
-    "The version of the time accounting rules that produced this charge.  Each\nchange to the rules gets a new version."
-    frozen: "TimeChargeInvoiceGraphQLField" = TimeChargeInvoiceGraphQLField("frozen")
-    "Whether the charge is frozen: worked out under earlier time accounting rules\nthan the ones in effect now.  A visit's charge follows the rules in effect\nwhile it was observed and reviewed, and a later change to the rules leaves it\nas it was.  A frozen charge isn't recomputed, so later changes to the visit,\nsuch as dataset QA updates, don't affect it.  Staff can still add\ncorrections, which apply right away, or recompute it under the current rules\nwith `unfreezeTimeAccounting`."
 
     def fields(
         self,
@@ -16703,37 +15881,6 @@ class TooTriggerSelectResultFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "TooTriggerSelectResultFields":
-        self._alias = alias
-        return self
-
-
-class UnfreezeTimeAccountingResultFields(GraphQLField):
-    """The result of unfreezing time accounting."""
-
-    @classmethod
-    def observation(cls) -> "ObservationFields":
-        """The observation whose time accounting was unfrozen, or the visit's observation."""
-        return ObservationFields("observation")
-
-    @classmethod
-    def visits(cls) -> "VisitFields":
-        """The visits that were moved to the current time accounting rules and
-        recomputed, in visit id order.  A visit on a newer version of the rules than
-        this service implements (as after a rollback) is left alone and doesn't
-        appear, so this may be empty."""
-        return VisitFields("visits")
-
-    def fields(
-        self,
-        *subfields: Union[
-            UnfreezeTimeAccountingResultGraphQLField, "ObservationFields", "VisitFields"
-        ],
-    ) -> "UnfreezeTimeAccountingResultFields":
-        """Subfields should come from the UnfreezeTimeAccountingResultFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "UnfreezeTimeAccountingResultFields":
         self._alias = alias
         return self
 
@@ -17350,13 +16497,6 @@ class VisitFields(GraphQLField):
         `GNIRS`."""
         return GnirsStaticFields("gnirs")
 
-    @classmethod
-    def scorpio(cls) -> "ScorpioStaticFields":
-        """SCORPIO static instrument configuration, for SCORPIO visits.  See the
-        `instrument` discriminator.  This will be null unless the instrument is
-        `SCORPIO`."""
-        return ScorpioStaticFields("scorpio")
-
     def fields(
         self,
         *subfields: Union[
@@ -17370,7 +16510,6 @@ class VisitFields(GraphQLField):
             "GnirsStaticFields",
             "Igrins2StaticFields",
             "ObservationFields",
-            "ScorpioStaticFields",
             "TimeChargeInvoiceFields",
             "TimestampIntervalFields",
         ],
@@ -17443,27 +16582,6 @@ class VisitorFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "VisitorFields":
-        self._alias = alias
-        return self
-
-
-class WaiveGroupConstraintResultFields(GraphQLField):
-    @classmethod
-    def waiver(cls) -> "GroupConstraintWaiverFields":
-        """The new waiver."""
-        return GroupConstraintWaiverFields("waiver")
-
-    def fields(
-        self,
-        *subfields: Union[
-            WaiveGroupConstraintResultGraphQLField, "GroupConstraintWaiverFields"
-        ],
-    ) -> "WaiveGroupConstraintResultFields":
-        """Subfields should come from the WaiveGroupConstraintResultFields class"""
-        self._subfields.extend(subfields)
-        return self
-
-    def alias(self, alias: str) -> "WaiveGroupConstraintResultFields":
         self._alias = alias
         return self
 
