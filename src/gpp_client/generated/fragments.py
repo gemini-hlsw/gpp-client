@@ -55,7 +55,6 @@ from .enums import (
     GnirsPrism,
     GnirsReadMode,
     GnirsWellDepth,
-    GroupConstraintViolationCode,
     GroupStatus,
     GuideState,
     HiiRegionSpectrum,
@@ -3042,50 +3041,11 @@ class SchedulerGroupProgress(BaseModel):
     )
     required: Any
     status: GroupStatus
-    violations: list["SchedulerGroupProgressViolations"]
 
 
 class SchedulerGroupProgressNextWindow(BaseModel):
     end: Optional[Any]
     start: Any
-
-
-class SchedulerGroupProgressViolations(BaseModel):
-    code: GroupConstraintViolationCode
-    element: Optional["SchedulerGroupProgressViolationsElement"]
-    night: Optional["SchedulerGroupProgressViolationsNight"]
-    subgroup_id: Optional[Any] = Field(alias="subgroupId")
-
-
-class SchedulerGroupProgressViolationsElement(BaseModel):
-    observation_id: Optional[Any] = Field(alias="observationId")
-    group_id: Optional[Any] = Field(alias="groupId")
-
-
-class SchedulerGroupProgressViolationsNight(BaseModel):
-    date: Any
-    site: Site
-
-
-class SchedulerGroupProgressViolationDetails(BaseModel):
-    violations: list["SchedulerGroupProgressViolationDetailsViolations"]
-
-
-class SchedulerGroupProgressViolationDetailsViolations(BaseModel):
-    code: GroupConstraintViolationCode
-    element: Optional["SchedulerGroupProgressViolationDetailsViolationsElement"]
-    night: Optional["SchedulerGroupProgressViolationDetailsViolationsNight"]
-    subgroup_id: Optional[Any] = Field(alias="subgroupId")
-
-
-class SchedulerGroupProgressViolationDetailsViolationsElement(BaseModel):
-    observation_id: Optional[Any] = Field(alias="observationId")
-    group_id: Optional[Any] = Field(alias="groupId")
-
-
-class SchedulerGroupProgressViolationDetailsViolationsNight(BaseModel):
-    date: Any
-    site: Site
 
 
 class SchedulerProposal(BaseModel):
@@ -3230,7 +3190,6 @@ OpportunityTargetDetails.model_rebuild()
 ProgramDetail.model_rebuild()
 ProgramGroupElements.model_rebuild()
 SchedulerGroupProgress.model_rebuild()
-SchedulerGroupProgressViolationDetails.model_rebuild()
 SchedulerProposal.model_rebuild()
 TargetCore.model_rebuild()
 TargetDetails.model_rebuild()
