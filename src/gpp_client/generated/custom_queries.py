@@ -1,21 +1,20 @@
 from typing import Any, Optional
 
 from .custom_fields import (
-    AsterismGroupSelectResultFields,
     CallForProposalsFields,
     CallsForProposalsSelectResultFields,
     ConfigurationRequestSelectResultFields,
-    ConstraintSetGroupSelectResultFields,
     DatasetChronicleEntrySelectResultFields,
     DatasetFields,
     DatasetSelectResultFields,
     ExecutionConfigFields,
     ExecutionEventSelectResultFields,
     GroupFields,
+    GroupSelectResultFields,
     ImagingConfigOptionFields,
+    MosMaskSelectResultFields,
     ObservationFields,
     ObservationSelectResultFields,
-    ObservingModeGroupSelectResultFields,
     ProgramFields,
     ProgramNoteFields,
     ProgramNoteSelectResultFields,
@@ -23,19 +22,21 @@ from .custom_fields import (
     ProgramUserSelectResultFields,
     SpectroscopyConfigOptionFields,
     TargetFields,
-    TargetGroupSelectResultFields,
     TargetSelectResultFields,
     TooTriggerChronicleEntrySelectResultFields,
     TooTriggerFields,
     TooTriggerSelectResultFields,
+    UnchargedTimeSelectResultFields,
 )
 from .custom_typing_fields import GraphQLField
 from .input_types import (
+    WhereAttachment,
     WhereCallForProposals,
     WhereConfigurationRequest,
     WhereDataset,
     WhereDatasetChronicleEntry,
     WhereExecutionEvent,
+    WhereGroup,
     WhereImagingConfigOption,
     WhereObservation,
     WhereProgram,
@@ -45,46 +46,11 @@ from .input_types import (
     WhereTarget,
     WhereTooTrigger,
     WhereTooTriggerChronicleEntry,
+    WhereUnchargedTime,
 )
 
 
 class Query:
-    @classmethod
-    def asterism_group(
-        cls,
-        include_deleted: bool,
-        *,
-        program_id: Optional[Any] = None,
-        proposal_reference: Optional[Any] = None,
-        program_reference: Optional[Any] = None,
-        where: Optional[WhereObservation] = None,
-        limit: Optional[Any] = None,
-    ) -> AsterismGroupSelectResultFields:
-        """Observations grouped by commonly held science asterisms. Identify the program
-        by specifying only one of programId, programReference, or proposalReference.
-        If more than one is provided, all must match.  If none are set, nothing will
-        match."""
-        arguments: dict[str, dict[str, Any]] = {
-            "programId": {"type": "ProgramId", "value": program_id},
-            "proposalReference": {
-                "type": "ProposalReferenceLabel",
-                "value": proposal_reference,
-            },
-            "programReference": {
-                "type": "ProgramReferenceLabel",
-                "value": program_reference,
-            },
-            "WHERE": {"type": "WhereObservation", "value": where},
-            "LIMIT": {"type": "NonNegInt", "value": limit},
-            "includeDeleted": {"type": "Boolean!", "value": include_deleted},
-        }
-        cleared_arguments = {
-            key: value for key, value in arguments.items() if value["value"] is not None
-        }
-        return AsterismGroupSelectResultFields(
-            field_name="asterismGroup", arguments=cleared_arguments
-        )
-
     @classmethod
     def call_for_proposals(cls, call_for_proposals_id: Any) -> CallForProposalsFields:
         """Select a single Call for Proposals by id."""
@@ -126,42 +92,6 @@ class Query:
         }
         return CallsForProposalsSelectResultFields(
             field_name="callsForProposals", arguments=cleared_arguments
-        )
-
-    @classmethod
-    def constraint_set_group(
-        cls,
-        include_deleted: bool,
-        *,
-        program_id: Optional[Any] = None,
-        proposal_reference: Optional[Any] = None,
-        program_reference: Optional[Any] = None,
-        where: Optional[WhereObservation] = None,
-        limit: Optional[Any] = None,
-    ) -> ConstraintSetGroupSelectResultFields:
-        """Observations grouped by commonly held constraints. Identify the program by
-        specifying only one of programId, programReference, or proposalReference.  If
-        more than one is provided, all must match.  If none are set, nothing will
-        match."""
-        arguments: dict[str, dict[str, Any]] = {
-            "programId": {"type": "ProgramId", "value": program_id},
-            "proposalReference": {
-                "type": "ProposalReferenceLabel",
-                "value": proposal_reference,
-            },
-            "programReference": {
-                "type": "ProgramReferenceLabel",
-                "value": program_reference,
-            },
-            "WHERE": {"type": "WhereObservation", "value": where},
-            "LIMIT": {"type": "NonNegInt", "value": limit},
-            "includeDeleted": {"type": "Boolean!", "value": include_deleted},
-        }
-        cleared_arguments = {
-            key: value for key, value in arguments.items() if value["value"] is not None
-        }
-        return ConstraintSetGroupSelectResultFields(
-            field_name="constraintSetGroup", arguments=cleared_arguments
         )
 
     @classmethod
@@ -317,6 +247,30 @@ class Query:
         return GroupFields(field_name="group", arguments=cleared_arguments)
 
     @classmethod
+    def groups(
+        cls,
+        include_deleted: bool,
+        *,
+        where: Optional[WhereGroup] = None,
+        offset_at: Optional[Any] = None,
+        offset_after: Optional[Any] = None,
+        limit: Optional[Any] = None,
+    ) -> GroupSelectResultFields:
+        """Selects the first `LIMIT` matching groups based on the provided `WHERE`
+        parameter, if any, ordered by id."""
+        arguments: dict[str, dict[str, Any]] = {
+            "WHERE": {"type": "WhereGroup", "value": where},
+            "OFFSET_AT": {"type": "GroupId", "value": offset_at},
+            "OFFSET_AFTER": {"type": "GroupId", "value": offset_after},
+            "LIMIT": {"type": "NonNegInt", "value": limit},
+            "includeDeleted": {"type": "Boolean!", "value": include_deleted},
+        }
+        cleared_arguments = {
+            key: value for key, value in arguments.items() if value["value"] is not None
+        }
+        return GroupSelectResultFields(field_name="groups", arguments=cleared_arguments)
+
+    @classmethod
     def observation(
         cls,
         *,
@@ -389,42 +343,6 @@ class Query:
         }
         return ConfigurationRequestSelectResultFields(
             field_name="configurationRequests", arguments=cleared_arguments
-        )
-
-    @classmethod
-    def observing_mode_group(
-        cls,
-        include_deleted: bool,
-        *,
-        program_id: Optional[Any] = None,
-        proposal_reference: Optional[Any] = None,
-        program_reference: Optional[Any] = None,
-        where: Optional[WhereObservation] = None,
-        limit: Optional[Any] = None,
-    ) -> ObservingModeGroupSelectResultFields:
-        """Observations grouped by commonly held observing modes. Identify the program by
-        specifying only one of programId, programReference, or proposalReference.  If
-        more than one is provided, all must match.  If none are set, nothing will
-        match."""
-        arguments: dict[str, dict[str, Any]] = {
-            "programId": {"type": "ProgramId", "value": program_id},
-            "proposalReference": {
-                "type": "ProposalReferenceLabel",
-                "value": proposal_reference,
-            },
-            "programReference": {
-                "type": "ProgramReferenceLabel",
-                "value": program_reference,
-            },
-            "WHERE": {"type": "WhereObservation", "value": where},
-            "LIMIT": {"type": "NonNegInt", "value": limit},
-            "includeDeleted": {"type": "Boolean!", "value": include_deleted},
-        }
-        cleared_arguments = {
-            key: value for key, value in arguments.items() if value["value"] is not None
-        }
-        return ObservingModeGroupSelectResultFields(
-            field_name="observingModeGroup", arguments=cleared_arguments
         )
 
     @classmethod
@@ -522,6 +440,33 @@ class Query:
         )
 
     @classmethod
+    def mos_masks(
+        cls,
+        instruments: list[Instrument],
+        *,
+        where: Optional[WhereAttachment] = None,
+        offset_at: Optional[Any] = None,
+        offset_after: Optional[Any] = None,
+        limit: Optional[Any] = None,
+    ) -> MosMaskSelectResultFields:
+        """Selects the first `LIMIT` MOS mask attachments cut for any of the given
+        instruments, from every program, in attachment id order.  Staff only: other users get no
+        matches.  Use it to choose the mask of a daytime calibration."""
+        arguments: dict[str, dict[str, Any]] = {
+            "instruments": {"type": "[Instrument!]!", "value": instruments},
+            "WHERE": {"type": "WhereAttachment", "value": where},
+            "OFFSET_AT": {"type": "AttachmentId", "value": offset_at},
+            "OFFSET_AFTER": {"type": "AttachmentId", "value": offset_after},
+            "LIMIT": {"type": "NonNegInt", "value": limit},
+        }
+        cleared_arguments = {
+            key: value for key, value in arguments.items() if value["value"] is not None
+        }
+        return MosMaskSelectResultFields(
+            field_name="mosMasks", arguments=cleared_arguments
+        )
+
+    @classmethod
     def too_trigger(cls, too_trigger_id: Any) -> TooTriggerFields:
         """Selects the Target-of-Opportunity trigger with the given id, if found and readable."""
         arguments: dict[str, dict[str, Any]] = {
@@ -580,6 +525,52 @@ class Query:
         }
         return TooTriggerChronicleEntrySelectResultFields(
             field_name="tooTriggerChronicleEntries", arguments=cleared_arguments
+        )
+
+    @classmethod
+    def uncharged_times(
+        cls,
+        site: Site,
+        first_night: Any,
+        last_night: Any,
+        *,
+        where: Optional[WhereUnchargedTime] = None,
+        limit: Optional[Any] = None,
+    ) -> UnchargedTimeSelectResultFields:
+        """Night time at a site that isn't charged to any program: between visits, before
+        the first visit of a night, after the last one, and time in visits that was
+        discounted or spent on steps that aren't charged.  Only staff may ask.
+
+        Only time between nautical dusk and dawn counts, and only visits that can be
+        charged.  A daytime calibration taken at night, for example, is part of the gap
+        between the visits around it.
+
+        While a night is in progress, time is left out until it is known what it was.
+        For example, the time since the last visit is missing until either another
+        visit starts, which makes it a gap, or dawn arrives, which makes it the end of
+        the night.  Likewise, a visit without datasets isn't reported as `NO_DATA`
+        until a later visit starts or dawn arrives, since it may still produce some.
+
+        If the last visit is still going on at dawn, the end of the night and the
+        visit's unattributed time are reported as they stand then.  They may change, or
+        go away, until the visit is over.
+
+        Unattributed time comes from time accounting, which is updated in the
+        background, so it can lag a change in QA state by a few seconds.
+
+        Reporting starts at each site with the night of its first visit."""
+        arguments: dict[str, dict[str, Any]] = {
+            "site": {"type": "Site!", "value": site},
+            "firstNight": {"type": "Date!", "value": first_night},
+            "lastNight": {"type": "Date!", "value": last_night},
+            "WHERE": {"type": "WhereUnchargedTime", "value": where},
+            "LIMIT": {"type": "NonNegInt", "value": limit},
+        }
+        cleared_arguments = {
+            key: value for key, value in arguments.items() if value["value"] is not None
+        }
+        return UnchargedTimeSelectResultFields(
+            field_name="unchargedTimes", arguments=cleared_arguments
         )
 
     @classmethod
@@ -650,42 +641,6 @@ class Query:
             key: value for key, value in arguments.items() if value["value"] is not None
         }
         return TargetFields(field_name="target", arguments=cleared_arguments)
-
-    @classmethod
-    def target_group(
-        cls,
-        include_deleted: bool,
-        *,
-        program_id: Optional[Any] = None,
-        proposal_reference: Optional[Any] = None,
-        program_reference: Optional[Any] = None,
-        where: Optional[WhereObservation] = None,
-        limit: Optional[Any] = None,
-    ) -> TargetGroupSelectResultFields:
-        """Observations grouped by commonly held targets. Identify the program by
-        specifying only one of programId, programReference, or proposalReference. If
-        more than one is provided, all must match.  If none are set, nothing will
-        match."""
-        arguments: dict[str, dict[str, Any]] = {
-            "programId": {"type": "ProgramId", "value": program_id},
-            "proposalReference": {
-                "type": "ProposalReferenceLabel",
-                "value": proposal_reference,
-            },
-            "programReference": {
-                "type": "ProgramReferenceLabel",
-                "value": program_reference,
-            },
-            "WHERE": {"type": "WhereObservation", "value": where},
-            "LIMIT": {"type": "NonNegInt", "value": limit},
-            "includeDeleted": {"type": "Boolean!", "value": include_deleted},
-        }
-        cleared_arguments = {
-            key: value for key, value in arguments.items() if value["value"] is not None
-        }
-        return TargetGroupSelectResultFields(
-            field_name="targetGroup", arguments=cleared_arguments
-        )
 
     @classmethod
     def targets(

@@ -208,11 +208,6 @@ class GmosDtax(str, Enum):
     SIX = "SIX"
 
 
-class GmosEOffsetting(str, Enum):
-    ON = "ON"
-    OFF = "OFF"
-
-
 class GmosGratingOrder(str, Enum):
     ZERO = "ZERO"
     ONE = "ONE"
@@ -245,6 +240,11 @@ class GuideState(str, Enum):
     DISABLED = "DISABLED"
 
 
+class OffsetPurpose(str, Enum):
+    OBJECT = "OBJECT"
+    SKY = "SKY"
+
+
 class UserInvitationStatus(str, Enum):
     PENDING = "PENDING"
     REDEEMED = "REDEEMED"
@@ -269,6 +269,13 @@ class TelescopeConfigGeneratorType(str, Enum):
     RANDOM = "RANDOM"
     SPIRAL = "SPIRAL"
     UNIFORM = "UNIFORM"
+    FIXED_GRID = "FIXED_GRID"
+
+
+class FixedGridShape(str, Enum):
+    TWO_BY_TWO = "TWO_BY_TWO"
+    TWO_BY_TWO_CENTER = "TWO_BY_TWO_CENTER"
+    THREE_BY_THREE = "THREE_BY_THREE"
 
 
 class Partner(str, Enum):
@@ -506,6 +513,8 @@ class ObservingModeType(str, Enum):
     GNIRS_IFU = "GNIRS_IFU"
     IGRINS_2_LONG_SLIT = "IGRINS_2_LONG_SLIT"
     MAROON_X = "MAROON_X"
+    SCORPIO_IMAGING = "SCORPIO_IMAGING"
+    SCORPIO_LONG_SLIT = "SCORPIO_LONG_SLIT"
     VISITOR_NORTH = "VISITOR_NORTH"
     VISITOR_SOUTH = "VISITOR_SOUTH"
     ZORRO_SPECKLE = "ZORRO_SPECKLE"
@@ -615,7 +624,6 @@ class Flamingos2Disperser(str, Enum):
 
 
 class Flamingos2Filter(str, Enum):
-    Y = "Y"
     J = "J"
     H = "H"
     JH = "JH"
@@ -636,6 +644,7 @@ class Flamingos2Fpu(str, Enum):
     LONG_SLIT_4 = "LONG_SLIT_4"
     LONG_SLIT_6 = "LONG_SLIT_6"
     LONG_SLIT_8 = "LONG_SLIT_8"
+    BLANK_MASK = "BLANK_MASK"
 
 
 class Flamingos2ReadMode(str, Enum):
@@ -775,15 +784,18 @@ class GmosSouthIfuFpu(str, Enum):
     TWO_SLITS = "TWO_SLITS"
     ONE_SLIT_BLUE = "ONE_SLIT_BLUE"
     ONE_SLIT_RED = "ONE_SLIT_RED"
+    NS_TWO_SLITS = "NS_TWO_SLITS"
+    NS_ONE_SLIT_BLUE = "NS_ONE_SLIT_BLUE"
+    NS_ONE_SLIT_RED = "NS_ONE_SLIT_RED"
 
 
 class GmosNorthBuiltinFpu(str, Enum):
-    NS0 = "NS0"
-    NS1 = "NS1"
-    NS2 = "NS2"
-    NS3 = "NS3"
-    NS4 = "NS4"
-    NS5 = "NS5"
+    NS_LONG_SLIT_0_25 = "NS_LONG_SLIT_0_25"
+    NS_LONG_SLIT_0_50 = "NS_LONG_SLIT_0_50"
+    NS_LONG_SLIT_0_75 = "NS_LONG_SLIT_0_75"
+    NS_LONG_SLIT_1_00 = "NS_LONG_SLIT_1_00"
+    NS_LONG_SLIT_1_50 = "NS_LONG_SLIT_1_50"
+    NS_LONG_SLIT_2_00 = "NS_LONG_SLIT_2_00"
     LONG_SLIT_0_25 = "LONG_SLIT_0_25"
     LONG_SLIT_0_50 = "LONG_SLIT_0_50"
     LONG_SLIT_0_75 = "LONG_SLIT_0_75"
@@ -857,11 +869,11 @@ class GmosRoi(str, Enum):
 
 
 class GmosSouthBuiltinFpu(str, Enum):
-    NS1 = "NS1"
-    NS2 = "NS2"
-    NS3 = "NS3"
-    NS4 = "NS4"
-    NS5 = "NS5"
+    NS_LONG_SLIT_0_50 = "NS_LONG_SLIT_0_50"
+    NS_LONG_SLIT_0_75 = "NS_LONG_SLIT_0_75"
+    NS_LONG_SLIT_1_00 = "NS_LONG_SLIT_1_00"
+    NS_LONG_SLIT_1_50 = "NS_LONG_SLIT_1_50"
+    NS_LONG_SLIT_2_00 = "NS_LONG_SLIT_2_00"
     LONG_SLIT_0_25 = "LONG_SLIT_0_25"
     LONG_SLIT_0_50 = "LONG_SLIT_0_50"
     LONG_SLIT_0_75 = "LONG_SLIT_0_75"
@@ -872,9 +884,9 @@ class GmosSouthBuiltinFpu(str, Enum):
     IFU2_SLITS = "IFU2_SLITS"
     IFU_BLUE = "IFU_BLUE"
     IFU_RED = "IFU_RED"
-    IFU_NS2_SLITS = "IFU_NS2_SLITS"
-    IFU_NS_BLUE = "IFU_NS_BLUE"
-    IFU_NS_RED = "IFU_NS_RED"
+    NS_IFU2_SLITS = "NS_IFU2_SLITS"
+    NS_IFU_BLUE = "NS_IFU_BLUE"
+    NS_IFU_RED = "NS_IFU_RED"
     PINHOLE = "PINHOLE"
 
 
@@ -933,7 +945,7 @@ class GroupStatus(str, Enum):
     UNSCHEDULABLE = "UNSCHEDULABLE"
 
 
-class GroupConstraintViolation(str, Enum):
+class GroupConstraintViolationCode(str, Enum):
     ORDER = "ORDER"
     MINIMUM_INTERVAL = "MINIMUM_INTERVAL"
     MAXIMUM_INTERVAL = "MAXIMUM_INTERVAL"
@@ -974,6 +986,7 @@ class GuideProbe(str, Enum):
     GMOS_OIWFS = "GMOS_OIWFS"
     FLAMINGOS2_OIWFS = "FLAMINGOS2_OIWFS"
     ALTAIR_AOWFS = "ALTAIR_AOWFS"
+    UNGUIDED = "UNGUIDED"
 
 
 class HiiRegionSpectrum(str, Enum):
@@ -1030,6 +1043,22 @@ class ScorpioFpu(str, Enum):
     LONG_SLIT_1_44 = "LONG_SLIT_1_44"
     LONG_SLIT_2_16 = "LONG_SLIT_2_16"
     LONG_SLIT_4_32 = "LONG_SLIT_4_32"
+
+
+class ScorpioChannelSelection(str, Enum):
+    VIS_IR = "VIS_IR"
+    VIS_ONLY = "VIS_ONLY"
+    IR_ONLY = "IR_ONLY"
+
+
+class ScorpioVisReadoutMode(str, Enum):
+    LOW_NOISE = "LOW_NOISE"
+    FAST = "FAST"
+
+
+class ScorpioDisperser(str, Enum):
+    OUT = "OUT"
+    VPH = "VPH"
 
 
 class GnirsCamera(str, Enum):
@@ -1227,6 +1256,8 @@ class ObservationValidationCode(str, Enum):
     EXPOSURE_TIME_WARNING = "EXPOSURE_TIME_WARNING"
     SECOND_ORDER_OVERLAP = "SECOND_ORDER_OVERLAP"
     MISSING_SMART_GCAL = "MISSING_SMART_GCAL"
+    UNGUIDED = "UNGUIDED"
+    MOS_MASK_MISSING = "MOS_MASK_MISSING"
 
 
 class ObserveClass(str, Enum):
@@ -1571,7 +1602,7 @@ class CalibrationRole(str, Enum):
     DAYTIME_FLAT = "DAYTIME_FLAT"
     DAYTIME_ARC = "DAYTIME_ARC"
     DAYTIME_CALIBRATION = "DAYTIME_CALIBRATION"
-    MOS_MASK_FLAT = "MOS_MASK_FLAT"
+    DAYTIME_MASK_IMAGE = "DAYTIME_MASK_IMAGE"
 
 
 class ArcType(str, Enum):
@@ -1601,6 +1632,20 @@ class TooActivation(str, Enum):
     NONE = "NONE"
     RAPID = "RAPID"
     INTERRUPTING = "INTERRUPTING"
+
+
+class UnattributedTimeReason(str, Enum):
+    NO_DATA = "NO_DATA"
+    FAILED_QA = "FAILED_QA"
+    NON_CHARGED = "NON_CHARGED"
+    NO_VISITS = "NO_VISITS"
+
+
+class UnchargedTimeCategory(str, Enum):
+    GAP = "GAP"
+    START_OF_NIGHT = "START_OF_NIGHT"
+    END_OF_NIGHT = "END_OF_NIGHT"
+    UNATTRIBUTED = "UNATTRIBUTED"
 
 
 class UserType(str, Enum):
