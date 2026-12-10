@@ -35,6 +35,7 @@ from .enums import (
     ExecutionEventType,
     Existence,
     FieldLens,
+    FixedGridShape,
     Flamingos2AcquisitionType,
     Flamingos2CustomSlitWidth,
     Flamingos2Decker,
@@ -68,24 +69,19 @@ from .enums import (
     GmosBinning,
     GmosCustomSlitWidth,
     GmosDtax,
-    GmosEOffsetting,
     GmosGratingOrder,
     GmosIfuAcquisitionRoi,
     GmosLongSlitAcquisitionRoi,
     GmosMosAcquisitionType,
     GmosNorthBuiltinFpu,
-    GmosNorthDetector,
     GmosNorthFilter,
     GmosNorthGrating,
     GmosNorthIfuFpu,
-    GmosNorthStageMode,
     GmosRoi,
     GmosSouthBuiltinFpu,
-    GmosSouthDetector,
     GmosSouthFilter,
     GmosSouthGrating,
     GmosSouthIfuFpu,
-    GmosSouthStageMode,
     GnirsAcquisitionType,
     GnirsCamera,
     GnirsDecker,
@@ -97,6 +93,7 @@ from .enums import (
     GnirsPrism,
     GnirsReadMode,
     GnirsWellDepth,
+    GroupConstraintViolationCode,
     GroupStandingStatus,
     GuideProbe,
     GuideState,
@@ -108,7 +105,6 @@ from .enums import (
     KeckInstrument,
     LineFluxIntegratedUnits,
     LineFluxSurfaceUnits,
-    MosPreImaging,
     ObservationPriority,
     ObservationQaState,
     ObservationValidationCode,
@@ -116,6 +112,7 @@ from .enums import (
     Observatory,
     ObserveClass,
     ObservingModeType,
+    OffsetPurpose,
     Partner,
     PartnerLinkType,
     PlanetaryNebulaSpectrum,
@@ -129,13 +126,14 @@ from .enums import (
     SchedulingMode,
     ScienceBand,
     ScienceSubtype,
+    ScorpioChannelSelection,
+    ScorpioFpu,
     SeeingTrend,
     SequenceCommand,
     SequenceType,
     Site,
     SkyBackground,
     SlewStage,
-    SlitOffsetMode,
     SmartGcalType,
     SpectroscopyCapability,
     StellarLibrarySpectrum,
@@ -151,6 +149,7 @@ from .enums import (
     TimingWindowInclusion,
     TooActivation,
     TooTriggerStatus,
+    UnchargedTimeCategory,
     UserType,
     VisitorObservingModeType,
     WaterVapor,
@@ -762,23 +761,42 @@ class GmosCustomMaskInput(BaseModel):
 
     attachment_id: Optional[Any] = Field(alias=str("attachmentId"), default=None)
     "The MOS mask attachment id, or null if the mask has not yet been defined.\nNull is the normal state before the mask is attached in Phase 2."
-    slit_width: GmosCustomSlitWidth = Field(alias=str("slitWidth"))
-    "Custom mask slit width"
+    slit_width: Optional[GmosCustomSlitWidth] = Field(
+        alias=str("slitWidth"), default=None
+    )
+    "Custom mask slit width.  A daytime calibration set may leave it out: it is\nthen the allowed width nearest the mean width of the mask's science slits.\nRequired everywhere else."
 
 
-class GmosNodAndShuffleInput(BaseModel):
-    """Creation input parameters for GMOS nod and shuffle"""
+class GmosNodAndShuffleConfigInput(BaseModel):
+    """Turns on, or edits, the nod & shuffle option of a GMOS observing mode.  Each
+    field sets a value explicitly.  It may be unset by assigning a null value, so
+    that it takes its default, or ignored by skipping it altogether.  An empty
+    input turns the option on with every default."""
 
-    pos_a: "OffsetInput" = Field(alias=str("posA"))
-    "Offset position A"
-    pos_b: "OffsetInput" = Field(alias=str("posB"))
-    "Offset position B"
-    e_offset: GmosEOffsetting = Field(alias=str("eOffset"))
-    "Electronic offsetting"
-    shuffle_offset: Any = Field(alias=str("shuffleOffset"))
-    "Shuffle offset"
-    shuffle_cycles: Any = Field(alias=str("shuffleCycles"))
-    "Shuffle cycles"
+    explicit_telescope_config_a: Optional["TelescopeConfigInput"] = Field(
+        alias=str("explicitTelescopeConfigA"), default=None
+    )
+    "Nod position A, which replaces the whole position.  Unlike the mode's\ntelescope configurations, a nod position may be on the SKY."
+    explicit_telescope_config_b: Optional["TelescopeConfigInput"] = Field(
+        alias=str("explicitTelescopeConfigB"), default=None
+    )
+    "Nod position B, as for `explicitTelescopeConfigA`."
+    explicit_use_electronic_offsetting: Optional[bool] = Field(
+        alias=str("explicitUseElectronicOffsetting"), default=None
+    )
+    "Whether to nod with electronic offsets."
+    explicit_shuffle_offset: Optional[Any] = Field(
+        alias=str("explicitShuffleOffset"), default=None
+    )
+    "Shuffle distance, in unbinned detector rows."
+    explicit_time_per_position: Optional["TimeSpanInput"] = Field(
+        alias=str("explicitTimePerPosition"), default=None
+    )
+    "Exposure at each nod position of each cycle, which must be a positive whole\nnumber of seconds."
+    explicit_shuffle_cycles: Optional[Any] = Field(
+        alias=str("explicitShuffleCycles"), default=None
+    )
+    "Number of nod cycles in a step."
 
 
 class GmosNorthDynamicInput(BaseModel):
@@ -885,6 +903,10 @@ class GmosNorthLongSlitInput(BaseModel):
         alias=str("explicitTelescopeConfigs"), default=None
     )
     "The explicitTelescopeConfigs field may be unset by assigning a null value, or ignored by skipping it altogether"
+    nod_and_shuffle: Optional["GmosNodAndShuffleConfigInput"] = Field(
+        alias=str("nodAndShuffle"), default=None
+    )
+    "The nod & shuffle option.  It is turned off by assigning a null value, or\nignored by skipping it altogether."
     acquisition: Optional["GmosNorthLongSlitAcquisitionInput"] = None
     "Parameters that override acquisition defaults."
 
@@ -907,25 +929,6 @@ class GmosNorthImagingInput(BaseModel):
     "The explicitAmpGain field may be unset by assigning a null value, or ignored by skipping it altogether"
     explicit_roi: Optional[GmosRoi] = Field(alias=str("explicitRoi"), default=None)
     "The explicitRoi field may be unset by assigning a null value, or ignored by skipping it altogether"
-
-
-class GmosNorthStaticInput(BaseModel):
-    """GMOS North static configuration input parameters"""
-
-    stage_mode: Optional[GmosNorthStageMode] = Field(
-        alias=str("stageMode"), default=None
-    )
-    "GMOS North Stage Mode (default to FOLLOW_XY)"
-    detector: Optional[GmosNorthDetector] = None
-    "GMOS North Detector option (defaults to HAMAMATSU)"
-    mos_pre_imaging: Optional[MosPreImaging] = Field(
-        alias=str("mosPreImaging"), default=None
-    )
-    "Whether this is a MOS pre-imaging observation (defaults to IS_NOT_MOS_PRE_IMAGING)"
-    nod_and_shuffle: Optional["GmosNodAndShuffleInput"] = Field(
-        alias=str("nodAndShuffle"), default=None
-    )
-    "GMOS Nod And Shuffle configuration.  Warning: Currently not used or stored."
 
 
 class GmosSouthDynamicInput(BaseModel):
@@ -1047,6 +1050,10 @@ class GmosSouthLongSlitInput(BaseModel):
         alias=str("explicitTelescopeConfigs"), default=None
     )
     "The explicitTelescopeConfigs field may be unset by assigning a null value, or ignored by skipping it altogether"
+    nod_and_shuffle: Optional["GmosNodAndShuffleConfigInput"] = Field(
+        alias=str("nodAndShuffle"), default=None
+    )
+    "The nod & shuffle option.  It is turned off by assigning a null value, or\nignored by skipping it altogether."
     acquisition: Optional["GmosSouthLongSlitAcquisitionInput"] = None
     "Parameters that override acquisition defaults."
 
@@ -1354,28 +1361,11 @@ class GmosSouthImagingInput(BaseModel):
     "The explicitRoi field may be unset by assigning a null value, or ignored by skipping it altogether"
 
 
-class GmosSouthStaticInput(BaseModel):
-    """GMOS South static configuration input parameters"""
-
-    stage_mode: Optional[GmosSouthStageMode] = Field(
-        alias=str("stageMode"), default=None
-    )
-    "GMOS South Stage Mode (defaults to FOLLOW_XYZ)"
-    detector: Optional[GmosSouthDetector] = None
-    "GMOS South Detector option (defaults to HAMAMATSU)"
-    mos_pre_imaging: Optional[MosPreImaging] = Field(
-        alias=str("mosPreImaging"), default=None
-    )
-    "Whether this is a MOS pre-imaging observation (defaults to IS_NOT_MOS_PRE_IMAGING)"
-    nod_and_shuffle: Optional["GmosNodAndShuffleInput"] = Field(
-        alias=str("nodAndShuffle"), default=None
-    )
-    "GMOS Nod And Shuffle configuration.  Warning: currently not used or stored."
-
-
 class CloneGroupInput(BaseModel):
     group_id: Any = Field(alias=str("groupId"))
     set_: Optional["GroupPropertiesInput"] = Field(alias=str("SET"), default=None)
+    sequence: CloneSequenceMode = CloneSequenceMode.NONE
+    "Which steps of each cloned observation's stored sequences to copy.  An\nobservation with nothing to copy generates its sequence as usual."
 
 
 class HourAngleRangeInput(BaseModel):
@@ -1578,13 +1568,16 @@ class OffsetInput(BaseModel):
 
 class TelescopeConfigGeneratorInput(BaseModel):
     """An offset generator is specified by defining one of the `enumerated`, `random`,
-    `spiral` or `uniform` options.  If none are defined, the generator type will be
-    `NONE`."""
+    `spiral`, `uniform` or `fixedGrid` options.  If none are defined, the generator
+    type will be `NONE`."""
 
     enumerated: Optional["EnumeratedTelescopeConfigGeneratorInput"] = None
     random: Optional["RandomTelescopeConfigGeneratorInput"] = None
     spiral: Optional["SpiralTelescopeConfigGeneratorInput"] = None
     uniform: Optional["UniformTelescopeConfigGeneratorInput"] = None
+    fixed_grid: Optional["FixedGridTelescopeConfigGeneratorInput"] = Field(
+        alias=str("fixedGrid"), default=None
+    )
 
 
 class EnumeratedTelescopeConfigGeneratorInput(BaseModel):
@@ -1609,12 +1602,34 @@ class SpiralTelescopeConfigGeneratorInput(BaseModel):
     "Random generator seed, which will default to a random value if not specified."
 
 
+class UnfreezeTimeAccountingInput(BaseModel):
+    """Input parameters for unfreezing time accounting.  Select one of
+    `observationId` or `observationReference` to unfreeze every visit of an
+    observation, or `visitId` to unfreeze just that visit."""
+
+    observation_id: Optional[Any] = Field(alias=str("observationId"), default=None)
+    observation_reference: Optional[Any] = Field(
+        alias=str("observationReference"), default=None
+    )
+    visit_id: Optional[Any] = Field(alias=str("visitId"), default=None)
+
+
 class UniformTelescopeConfigGeneratorInput(BaseModel):
     """Defines the region over which the pattern of offsets will be distributed.
     The number of points is determined by integration time calculator results."""
 
     corner_a: "OffsetInput" = Field(alias=str("cornerA"))
     corner_b: "OffsetInput" = Field(alias=str("cornerB"))
+
+
+class FixedGridTelescopeConfigGeneratorInput(BaseModel):
+    shape: FixedGridShape
+    step_p: "AngleInput" = Field(alias=str("stepP"))
+    "Grid spacing in p.  Must be positive."
+    step_q: "AngleInput" = Field(alias=str("stepQ"))
+    "Grid spacing in q.  Must be positive."
+    center: Optional["OffsetInput"] = None
+    "Center of the grid.  Defaults to (0, 0)."
 
 
 class ParallaxInput(BaseModel):
@@ -1990,28 +2005,6 @@ class RecordVisitInput(BaseModel):
     "Idempotency key, if any.  The IdempotencyKey may be provided by clients when\nthe visit is created and is used to enable problem-free retry in the case of\nfailure."
 
 
-class RecordGmosNorthVisitInput(BaseModel):
-    """Input parameters for creating a new GmosNorthVisit"""
-
-    observation_id: Any = Field(alias=str("observationId"))
-    gmos_north: "GmosNorthStaticInput" = Field(alias=str("gmosNorth"))
-    time: Optional[Any] = None
-    "Time the visit was created, if the client wishes to supply it.  When omitted,\nthe time the visit is recorded by the ODB is used instead.  A supplied time\noutside the acceptable range is rejected."
-    idempotency_key: Optional[Any] = Field(alias=str("idempotencyKey"), default=None)
-    "Idempotency key, if any.  The IdempotencyKey may be provided by clients when\nthe visit is created and is used to enable problem-free retry in the case of\nfailure."
-
-
-class RecordGmosSouthVisitInput(BaseModel):
-    """Input parameters for creating a new GmosSouthVisit"""
-
-    observation_id: Any = Field(alias=str("observationId"))
-    gmos_south: "GmosSouthStaticInput" = Field(alias=str("gmosSouth"))
-    time: Optional[Any] = None
-    "Time the visit was created, if the client wishes to supply it.  When omitted,\nthe time the visit is recorded by the ODB is used instead.  A supplied time\noutside the acceptable range is rejected."
-    idempotency_key: Optional[Any] = Field(alias=str("idempotencyKey"), default=None)
-    "Idempotency key, if any.  The IdempotencyKey may be provided by clients when\nthe visit is created and is used to enable problem-free retry in the case of\nfailure."
-
-
 class RefreshArchiveDuplicationInput(BaseModel):
     """Input parameters for re-running the Archive Duplication Search.  Select one of
     `observationId` or `observationReference`."""
@@ -2121,6 +2114,14 @@ class ObservingModeInput(BaseModel):
         alias=str("igrins2LongSlit"), default=None
     )
     "The igrins2LongSlit field must be either specified or skipped altogether.  It cannot be unset with a null value."
+    scorpio_imaging: Optional["ScorpioImagingInput"] = Field(
+        alias=str("scorpioImaging"), default=None
+    )
+    "The scorpioImaging field must be either specified or skipped altogether.  It cannot be unset with a null value."
+    scorpio_long_slit: Optional["ScorpioLongSlitInput"] = Field(
+        alias=str("scorpioLongSlit"), default=None
+    )
+    "The scorpioLongSlit field must be either specified or skipped altogether.  It cannot be unset with a null value."
     visitor: Optional["VisitorInput"] = None
     "A visiting instrument mode. It cannot be unset with a null value."
 
@@ -2153,6 +2154,26 @@ class DaytimeCalibrationInput(BaseModel):
         alias=str("calibrationSets"), default=None
     )
     "Calibration sets, in order.  On an edit the whole list is replaced; omit it\nto keep the existing rows.  Rows are rejected once the sequence has been\nmaterialized (first visit or a hand edit)."
+    ghost: Optional["DaytimeCalibrationGhostInput"] = None
+    "GHOST settings.  Only allowed when the instrument is GHOST."
+    gnirs: Optional["DaytimeCalibrationGnirsInput"] = None
+    "GNIRS settings.  Only allowed when the instrument is GNIRS."
+
+
+class DaytimeCalibrationGnirsInput(BaseModel):
+    """GNIRS settings of a daytime calibration."""
+
+    well_depth: Optional[GnirsWellDepth] = Field(alias=str("wellDepth"), default=None)
+    "Well depth, SHALLOW when never set.  Omit it to keep the current value; it\nmay not be null.  It is frozen once the sequence has been materialized\n(first visit or a hand edit), and once the sequence has atoms every edit of\nthe mode is rejected, even one that changes nothing."
+
+
+class DaytimeCalibrationGhostInput(BaseModel):
+    """GHOST settings of a daytime calibration."""
+
+    resolution_mode: Optional[GhostResolutionMode] = Field(
+        alias=str("resolutionMode"), default=None
+    )
+    "Resolution mode, STANDARD when never set.  Omit it to keep the current\nvalue; it may not be null.  It is frozen once the sequence has been\nmaterialized (first visit or a hand edit), and once the sequence has atoms\nevery edit of the mode is rejected, even one that changes nothing."
 
 
 class CalibrationSetInput(BaseModel):
@@ -2251,18 +2272,39 @@ class SetTacFeedbackInput(BaseModel):
     tac_feedback: "TacFeedbackInput" = Field(alias=str("tacFeedback"))
 
 
-class SetGuideTargetNameInput(BaseModel):
-    """Input parameters for setting the guide star name for an observation.
-    Identify the observation to clone by specifying either its id or reference.  If
-    both are specified, they must refer to the same observation.  If neither is
-    specified, an error will be returned."""
+class GuideTargetSelectionInput(BaseModel):
+    """The guide target to select for an observation. Exactly one of the fields must
+    be set."""
+
+    catalog_name: Optional[Any] = Field(alias=str("catalogName"), default=None)
+    'The catalog name of the guide star, for example "Gaia DR3 123". The name\ncarries the catalog and its release. Gaia DR3 is the only catalog accepted for\nnow: the name must satisfy the regular expression "^Gaia DR3 (-?\\d+)$".'
+    observation_target: Optional["ObservationGuideTargetSelectionInput"] = Field(
+        alias=str("observationTarget"), default=None
+    )
+    "Guide on one of the observation's own targets. Today these are its science\ntargets, sidereal or non-sidereal, usable behind Altair, where the AOWFS\nguides on axis."
+
+
+class ObservationGuideTargetSelectionInput(BaseModel):
+    """The observation target an observation should guide on."""
+
+    target_id: Optional[Any] = Field(alias=str("targetId"), default=None)
+    "The id of the target. Omit it when the observation has a single science\ntarget: without an id the selection is an error when the guide star is\nresolved if the observation has more than one science target. An id that is\nnot one of the observation's science targets makes the selection unusable."
+
+
+class SetGuideTargetInput(BaseModel):
+    """Input parameters for selecting the guide target of an observation.
+    Identify the observation by specifying either its id or reference.  If both are
+    specified, they must refer to the same observation.  If neither is specified,
+    an error will be returned."""
 
     observation_id: Optional[Any] = Field(alias=str("observationId"), default=None)
     observation_reference: Optional[Any] = Field(
         alias=str("observationReference"), default=None
     )
-    target_name: Optional[Any] = Field(alias=str("targetName"), default=None)
-    'The name of the guide star. This must satisfy the regular expression "^Gaia DR3 (-?\\d+)$" where the\nnumeric part is the Gaia source_id. Omit or set to null to delete the\nselection and return to automatic guide star selection.'
+    guide_target: Optional["GuideTargetSelectionInput"] = Field(
+        alias=str("guideTarget"), default=None
+    )
+    "The guide target to select. Omit or set to null to delete the selection and\nreturn to automatic guide target selection."
 
 
 class SetProgramReferenceInput(BaseModel):
@@ -2676,7 +2718,7 @@ class TargetEnvironmentInput(BaseModel):
     explicit_guide_probe: Optional[GuideProbe] = Field(
         alias=str("explicitGuideProbe"), default=None
     )
-    "Overrides the guide probe that the automatic guide star search uses. The\nprobe must be usable by the observing mode. Assign null to clear the\noverride and fall back to the default probe for the mode and target type."
+    "Overrides the guide probe that the automatic guide star search uses. The\nprobe must be usable by the observing mode. Assign null to clear the\noverride and fall back to the default probe for the mode and target type.\nAssign UNGUIDED to take the observation without a guide star; guiding set on\noffsets and steps is kept and applies again once a probe is chosen.  There\nare two exceptions.  A sequence is read with guiding disabled, so a sequence\nthat is read and written back while the observation is unguided is stored\nwith guiding disabled, and stays so when a probe is chosen.  A step executed\nwhile the observation is unguided is recorded with guiding disabled."
     altair: Optional["AltairInput"] = None
     "Altair adaptive optics configuration, only for GNIRS observations. On create,\nabsence means no Altair. On edit, absence leaves the configuration alone,\nnull clears it, and a value replaces it entirely."
 
@@ -2700,7 +2742,11 @@ class TelescopeConfigInput(BaseModel):
     offset: Optional["OffsetInput"] = None
     "Offset position, which defaults to (0, 0) arcsec."
     guiding: Optional[GuideState] = None
-    "Whether guiding is enabled for this step (defaults to 'ENABLED')."
+    "Whether guiding is enabled for this step.  Defaults to 'DISABLED' when\n`explicitPurpose` is SKY and to 'ENABLED' otherwise."
+    explicit_purpose: Optional[OffsetPurpose] = Field(
+        alias=str("explicitPurpose"), default=None
+    )
+    "What the position is for.  When omitted it is derived from the instrument\ngeometry: on the object when the target falls inside (or on the edge of) the\nslit or IFU field, otherwise on the sky.  Modes without a modeled science\naperture (e.g., GMOS, GHOST) treat an omitted purpose as OBJECT.  GMOS\nspectroscopy (long slit, MOS and IFU) does not support SKY positions yet and\nrejects them."
 
 
 class TimingWindowRepeatInput(BaseModel):
@@ -2822,6 +2868,8 @@ class UpdateGroupsInput(BaseModel):
     "Filters the datasets to be updated according to those that match the given constraints."
     limit: Optional[Any] = Field(alias=str("LIMIT"), default=None)
     "Caps the number of results returned to the given value (if additional datasets match the WHERE clause they will be updated but not returned)."
+    cascade: bool = False
+    "When SET changes existence, also apply it to everything under each matched\ngroup, at any depth: sub-groups and observations.  Deleting fails, changing\nnothing, if an observation under a matched group can no longer be deleted\n(for example it has started executing), or if one of their calibrations is\nprotected from deletion.  Restoring restores every deleted element under the\ngroup, including ones deleted before the group was.  Calibration groups and\ncalibrations are not changed: they are removed afterwards, as when their\nscience observation is deleted.  Ignored when SET does not change existence."
 
 
 class UpdateObservationsInput(BaseModel):
@@ -3015,50 +3063,6 @@ class WhereDatasetChronicleEntry(BaseModel):
     "Add this item to match only when a dataset comment is or isn't updated."
 
 
-class Flamingos2StaticInput(BaseModel):
-    """Flamingos 2 static configuration input parameters"""
-
-    mos_pre_imaging: Optional[MosPreImaging] = Field(
-        alias=str("mosPreImaging"), default=None
-    )
-    "Whether this is a MOS pre-imaging observation (defaults to IS_NOT_MOS_PRE_IMAGING)"
-    use_electronic_offsetting: Optional[bool] = Field(
-        alias=str("useElectronicOffsetting"), default=None
-    )
-    "Whether to use electronic offsetting (defaults to false)"
-
-
-class RecordFlamingos2VisitInput(BaseModel):
-    """Input parameters for creating a new Flamingos 2 Visit"""
-
-    observation_id: Any = Field(alias=str("observationId"))
-    flamingos_2: "Flamingos2StaticInput" = Field(alias=str("flamingos2"))
-    time: Optional[Any] = None
-    "Time the visit was created, if the client wishes to supply it.  When omitted,\nthe time the visit is recorded by the ODB is used instead.  A supplied time\noutside the acceptable range is rejected."
-    idempotency_key: Optional[Any] = Field(alias=str("idempotencyKey"), default=None)
-    "Idempotency key, if any.  The IdempotencyKey may be provided by clients when\nthe visit is created and is used to enable problem-free retry in the case of\nfailure."
-
-
-class Igrins2StaticInput(BaseModel):
-    """IGRINS-2 static configuration input parameters"""
-
-    save_svc_images: Optional[bool] = Field(alias=str("saveSVCImages"), default=None)
-    "Whether to save SVC images (defaults to false)"
-    offset_mode: Optional[SlitOffsetMode] = Field(alias=str("offsetMode"), default=None)
-    "Offset mode (defaults to NOD_ALONG_SLIT)"
-
-
-class RecordIgrins2VisitInput(BaseModel):
-    """Input parameters for creating a new IGRINS-2 Visit"""
-
-    observation_id: Any = Field(alias=str("observationId"))
-    igrins_2: "Igrins2StaticInput" = Field(alias=str("igrins2"))
-    time: Optional[Any] = None
-    "Time the visit was created, if the client wishes to supply it.  When omitted,\nthe time the visit is recorded by the ODB is used instead.  A supplied time\noutside the acceptable range is rejected."
-    idempotency_key: Optional[Any] = Field(alias=str("idempotencyKey"), default=None)
-    "Idempotency key, if any.  The IdempotencyKey may be provided by clients when\nthe visit is created and is used to enable problem-free retry in the case of\nfailure."
-
-
 class Flamingos2DynamicInput(BaseModel):
     """Flamingos 2 instrument configuration input."""
 
@@ -3092,8 +3096,10 @@ class Flamingos2CustomMaskInput(BaseModel):
 
     attachment_id: Optional[Any] = Field(alias=str("attachmentId"), default=None)
     "The MOS mask attachment id, or null if the mask has not yet been defined."
-    slit_width: Flamingos2CustomSlitWidth = Field(alias=str("slitWidth"))
-    "Custom mask slit width"
+    slit_width: Optional[Flamingos2CustomSlitWidth] = Field(
+        alias=str("slitWidth"), default=None
+    )
+    "Custom mask slit width.  A daytime calibration set may leave it out: it is\nthen the allowed width nearest the mean width of the mask's science slits.\nRequired everywhere else."
 
 
 class TelluricTypeInput(BaseModel):
@@ -3425,6 +3431,10 @@ class GnirsSpectroscopyAcquisitionInput(BaseModel):
 class TelescopeConfigAlongSlitInput(BaseModel):
     q: "OffsetComponentInput"
     guiding: GuideState
+    explicit_purpose: Optional[OffsetPurpose] = Field(
+        alias=str("explicitPurpose"), default=None
+    )
+    "What the position is for.  When omitted it is derived from the slit\ngeometry: on the object when the target stays within (or on the edge of) the\nslit.  Modes without a modeled slit (e.g., GMOS) treat an omitted purpose as\nOBJECT.  GMOS long slit does not support SKY positions yet and rejects them."
 
 
 class SlitTelescopeConfigsInput(BaseModel):
@@ -3682,6 +3692,42 @@ class GoaPropertiesInput(BaseModel):
     "Whether the header (as well as the data itself) should remain private.  This\nproperty is applicable to science programs and defaults to false."
 
 
+class GroupConstraintViolationInput(BaseModel):
+    """A violation of a group's constraints to waive, identified as
+    `GroupConstraintViolation` identifies it: its kind and where in the group it
+    happened.  `element` is required for `ORDER`, `MINIMUM_INTERVAL` and
+    `MAXIMUM_INTERVAL`, and `night` for `SAME_NIGHT`,
+    `OBSERVATIONS_PER_NIGHT_MINIMUM` and `OBSERVATIONS_PER_NIGHT_MAXIMUM`.  Other
+    kinds can't be waived."""
+
+    code: GroupConstraintViolationCode
+    element: Optional["GroupElementInput"] = None
+    night: Optional["ObservingNightInput"] = None
+
+
+class ObservingNightInput(BaseModel):
+    """An observing night at a site, as `ObservingNight` describes it."""
+
+    site: Site
+    date: Any
+
+
+class WaiveGroupConstraintInput(BaseModel):
+    group_id: Any = Field(alias=str("groupId"))
+    "The group whose violation is accepted."
+    violation: "GroupConstraintViolationInput"
+    "The violation accepted."
+    reason: Optional[Any] = None
+    "Why the violation is accepted, recorded with the waiver."
+
+
+class RevokeGroupConstraintWaiverInput(BaseModel):
+    waiver_id: Any = Field(alias=str("waiverId"))
+    "The waiver to revoke.  It must not have been revoked already."
+    reason: Optional[Any] = None
+    "Why the waiver is revoked, recorded with it."
+
+
 class WhereEqGroupStandingStatus(BaseModel):
     """Filters on equality (or not) of a group standing status and the supplied
     criteria.  All supplied criteria must match, but usually only one is selected."""
@@ -3788,6 +3834,66 @@ class AltairInput(BaseModel):
         alias=str("ndFilter"), default=AltairNdFilter.OUT
     )
     "The Altair neutral density filter position."
+
+
+class ScorpioLongSlitInput(BaseModel):
+    """Edit or create SCORPIO Long Slit configuration.  Each channel exposure time mode
+    must be time and count.  The g and r channels share a detector controller and
+    must have the same exposure time and count, and so must i and z.  A channel
+    that is not specified on create takes the exposure time mode of the channel it
+    shares a controller with, or of the observation's science requirements when
+    neither is specified."""
+
+    fpu: Optional[ScorpioFpu] = None
+    "The long slit.  Required on create.  It cannot be unset with a null value."
+    channel_selection: Optional[ScorpioChannelSelection] = Field(
+        alias=str("channelSelection"), default=None
+    )
+    "The arms used for science.  Only VIS_ONLY is currently supported, and it is\nthe value used when skipped.  It cannot be unset with a null value."
+    g: Optional["ExposureTimeModeInput"] = None
+    "Exposure time mode of the g channel.  It cannot be unset with a null value."
+    r: Optional["ExposureTimeModeInput"] = None
+    "Exposure time mode of the r channel.  It cannot be unset with a null value."
+    i: Optional["ExposureTimeModeInput"] = None
+    "Exposure time mode of the i channel.  It cannot be unset with a null value."
+    z: Optional["ExposureTimeModeInput"] = None
+    "Exposure time mode of the z channel.  It cannot be unset with a null value."
+    explicit_telescope_configs: Optional["SlitTelescopeConfigsInput"] = Field(
+        alias=str("explicitTelescopeConfigs"), default=None
+    )
+    "Explicit telescope configs. May be unset by assigning a null value, or ignored by skipping."
+    repeats: Optional[Any] = None
+    "Number of passes over the telescope configs (nod-and-read).  Defaults to 1\nwhen skipped on create.  It cannot be unset with a null value."
+
+
+class ScorpioImagingInput(BaseModel):
+    """Edit or create SCORPIO Imaging configuration.  Each channel exposure time mode
+    must be time and count.  The g and r channels share a detector controller and
+    must have the same exposure time and count, and so must i and z.  A channel
+    that is not specified on create takes the exposure time mode of the channel it
+    shares a controller with, or of the observation's science requirements when
+    neither is specified."""
+
+    channel_selection: Optional[ScorpioChannelSelection] = Field(
+        alias=str("channelSelection"), default=None
+    )
+    "The arms used for science.  Only VIS_ONLY is currently supported, and it is\nthe value used when skipped.  It cannot be unset with a null value."
+    g: Optional["ExposureTimeModeInput"] = None
+    "Exposure time mode of the g channel.  It cannot be unset with a null value."
+    r: Optional["ExposureTimeModeInput"] = None
+    "Exposure time mode of the r channel.  It cannot be unset with a null value."
+    i: Optional["ExposureTimeModeInput"] = None
+    "Exposure time mode of the i channel.  It cannot be unset with a null value."
+    z: Optional["ExposureTimeModeInput"] = None
+    "Exposure time mode of the z channel.  It cannot be unset with a null value."
+    offsets: Optional["TelescopeConfigGeneratorInput"] = None
+    "Offset generator for the science object datasets.  If not specified, no\noffsets are used.  May be unset by assigning a null value."
+    sky_count: Optional[Any] = Field(alias=str("skyCount"), default=None)
+    "Number of sky positions to collect before and after the object datasets.\nDefaults to 0 on create.  It cannot be unset with a null value."
+    sky_offsets: Optional["TelescopeConfigGeneratorInput"] = Field(
+        alias=str("skyOffsets"), default=None
+    )
+    "Offset generator for the sky positions.  If not specified, no offsets are\nused.  May be unset by assigning a null value."
 
 
 class ImagingScienceRequirementsInput(BaseModel):
@@ -4523,6 +4629,20 @@ class WhereEqTooActivation(BaseModel):
     "Matches if the property value is none of the supplied values."
 
 
+class WhereEqUnchargedTimeCategory(BaseModel):
+    """Filters on equality (or not) of the category and the supplied criteria.  All
+    supplied criteria must match, but usually only one is selected."""
+
+    eq: Optional[UnchargedTimeCategory] = Field(alias=str("EQ"), default=None)
+    "Matches if the category is exactly the supplied value."
+    neq: Optional[UnchargedTimeCategory] = Field(alias=str("NEQ"), default=None)
+    "Matches if the category is not the supplied value."
+    in_: Optional[list[UnchargedTimeCategory]] = Field(alias=str("IN"), default=None)
+    "Matches if the category is any of the supplied options."
+    nin: Optional[list[UnchargedTimeCategory]] = Field(alias=str("NIN"), default=None)
+    "Matches if the category is none of the supplied values."
+
+
 class WhereEqUserType(BaseModel):
     """Filters on equality (or not) of the user type value and the supplied criteria.
     All supplied criteria must match, but usually only one is selected."""
@@ -4716,6 +4836,144 @@ class WhereGroup(BaseModel):
     id: Optional["WhereOrderGroupId"] = None
     name: Optional["WhereOptionString"] = None
     description: Optional["WhereOptionString"] = None
+    program: Optional["WhereProgram"] = None
+    "Matches the program containing the group."
+    standing: Optional["WhereCalculatedGroupStanding"] = None
+    "Matches the group's standing (`Group.standing`).  A deleted group has no\nstanding, so it matches no standing filter."
+    waivers: Optional["WhereGroupConstraintWaiver"] = None
+    "Matches if some waiver of the group, revoked ones included, matches.  Every\ncondition in the filter, `NOT` included, applies to that one waiver: so\n`{ violation: { code: { EQ: ORDER } }, revoked: { IS_NULL: true } }` matches\nan active ORDER waiver, and `{ NOT: { revoked: { IS_NULL: true } } }` a\nrevoked one.\nThe filter can't express that no waiver matches, and negating it from\noutside (`NOT: { waivers: ... }`) has the same meaning as negating it inside.\nUse `hasWaiver` and `hasActiveWaiver` to match groups without waivers."
+    has_waiver: Optional["WhereBoolean"] = Field(alias=str("hasWaiver"), default=None)
+    "Matches whether the group has any waiver, revoked ones included."
+    has_active_waiver: Optional["WhereBoolean"] = Field(
+        alias=str("hasActiveWaiver"), default=None
+    )
+    "Matches whether the group has an active (unrevoked) waiver."
+    system: Optional["WhereBoolean"] = None
+    "Matches whether the group is managed by the system."
+    minimum_required: Optional["WhereOptionOrderNonNegShort"] = Field(
+        alias=str("minimumRequired"), default=None
+    )
+    "Matches how many of the group's elements must be observed.  Null means all\nof them, so `IS_NULL: true` matches groups that require every element."
+    ordered: Optional["WhereBoolean"] = None
+    "Matches whether the group's elements must be observed in order."
+    minimum_interval: Optional["WhereOptionOrderTimeSpan"] = Field(
+        alias=str("minimumInterval"), default=None
+    )
+    "Matches the group's minimum interval between elements, if any."
+    maximum_interval: Optional["WhereOptionOrderTimeSpan"] = Field(
+        alias=str("maximumInterval"), default=None
+    )
+    "Matches the group's maximum interval between elements, if any."
+    same_night: Optional["WhereBoolean"] = Field(alias=str("sameNight"), default=None)
+    "Matches whether the group's elements must all be observed in one night."
+    minimum_observations_per_night: Optional["WhereOptionOrderPosShort"] = Field(
+        alias=str("minimumObservationsPerNight"), default=None
+    )
+    "Matches the group's minimum number of observations per night, if any."
+    maximum_observations_per_night: Optional["WhereOptionOrderPosShort"] = Field(
+        alias=str("maximumObservationsPerNight"), default=None
+    )
+    "Matches the group's maximum number of observations per night, if any."
+
+
+class WhereGroupConstraintWaiver(BaseModel):
+    """Matches a group constraint waiver, field by field as `GroupConstraintWaiver`
+    has them, except its `groupId`: it is matched as one of the group's waivers."""
+
+    and_: Optional[list["WhereGroupConstraintWaiver"]] = Field(
+        alias=str("AND"), default=None
+    )
+    or_: Optional[list["WhereGroupConstraintWaiver"]] = Field(
+        alias=str("OR"), default=None
+    )
+    not_: Optional["WhereGroupConstraintWaiver"] = Field(alias=str("NOT"), default=None)
+    id: Optional["WhereOrderGroupConstraintWaiverId"] = None
+    violation: Optional["WhereGroupConstraintViolation"] = None
+    "Matches the violation accepted."
+    granted: Optional["WhereAttribution"] = None
+    "Matches who granted the waiver and when."
+    revoked: Optional["WhereOptionAttribution"] = None
+    "Matches who revoked the waiver and when.  `IS_NULL: true` matches an active\nwaiver, and `IS_NULL: false` a revoked one."
+
+
+class WhereGroupConstraintViolation(BaseModel):
+    """Matches a group constraint violation, as `GroupConstraintViolation` has it.
+    Whether a violation is located by element or by night follows from its code."""
+
+    code: Optional["WhereEqGroupConstraintViolationCode"] = None
+    "Matches the kind of violation."
+    element: Optional["WhereGroupElementId"] = None
+    "Matches the element where it happened.  Never matches a night's violation."
+    night: Optional["WhereObservingNight"] = None
+    "Matches the night when it happened.  Never matches an element's violation."
+
+
+class WhereGroupElementId(BaseModel):
+    """Matches a group element id.  A condition on the id the element doesn't have
+    (say `groupId` for an observation) never matches."""
+
+    group_id: Optional["WhereOrderGroupId"] = Field(alias=str("groupId"), default=None)
+    observation_id: Optional["WhereOrderObservationId"] = Field(
+        alias=str("observationId"), default=None
+    )
+
+
+class WhereObservingNight(BaseModel):
+    """Matches an observing night."""
+
+    site: Optional["WhereEqSite"] = None
+    date: Optional["WhereOrderDate"] = None
+    "Matches the local date on which the night ends."
+
+
+class WhereAttribution(BaseModel):
+    """Matches who took an action and when."""
+
+    by: Optional["WhereOrderUserId"] = None
+    at: Optional["WhereOrderTimestamp"] = None
+
+
+class WhereOptionAttribution(BaseModel):
+    """Matches who took an action, if anyone did, and when."""
+
+    is_null: Optional[bool] = Field(alias=str("IS_NULL"), default=None)
+    "When `true`, matches if the action hasn't been taken.  When `false` matches if\nit has."
+    by: Optional["WhereOrderUserId"] = None
+    at: Optional["WhereOrderTimestamp"] = None
+
+
+class WhereOrderGroupConstraintWaiverId(BaseModel):
+    eq: Optional[Any] = Field(alias=str("EQ"), default=None)
+    "Matches if the property is exactly the supplied value."
+    neq: Optional[Any] = Field(alias=str("NEQ"), default=None)
+    "Matches if the property is not the supplied value."
+    in_: Optional[list[Any]] = Field(alias=str("IN"), default=None)
+    "Matches if the property value is any of the supplied options."
+    nin: Optional[list[Any]] = Field(alias=str("NIN"), default=None)
+    "Matches if the property value is none of the supplied values."
+    gt: Optional[Any] = Field(alias=str("GT"), default=None)
+    "Matches if the property is ordered after (>) the supplied value."
+    lt: Optional[Any] = Field(alias=str("LT"), default=None)
+    "Matches if the property is ordered before (<) the supplied value."
+    gte: Optional[Any] = Field(alias=str("GTE"), default=None)
+    "Matches if the property is ordered after or equal (>=) the supplied value."
+    lte: Optional[Any] = Field(alias=str("LTE"), default=None)
+    "Matches if the property is ordered before or equal (<=) the supplied value."
+
+
+class WhereEqGroupConstraintViolationCode(BaseModel):
+    eq: Optional[GroupConstraintViolationCode] = Field(alias=str("EQ"), default=None)
+    "Matches if the code is exactly the supplied value."
+    neq: Optional[GroupConstraintViolationCode] = Field(alias=str("NEQ"), default=None)
+    "Matches if the code is not the supplied value."
+    in_: Optional[list[GroupConstraintViolationCode]] = Field(
+        alias=str("IN"), default=None
+    )
+    "Matches if the code is any of the supplied options."
+    nin: Optional[list[GroupConstraintViolationCode]] = Field(
+        alias=str("NIN"), default=None
+    )
+    "Matches if the code is none of the supplied values."
 
 
 class WhereOrderGroupId(BaseModel):
@@ -5181,6 +5439,100 @@ class WhereOptionOrderTimestamp(BaseModel):
     "Matches if the timestamp is ordered after or equal (>=) the supplied value."
     lte: Optional[Any] = Field(alias=str("LTE"), default=None)
     "Matches if the timestamp is ordered before or equal (<=) the supplied value."
+
+
+class WhereOptionOrderNonNegShort(BaseModel):
+    """Filters on equality or order comparisons of an optional count property.  All
+    supplied criteria must match, but usually only one is selected."""
+
+    is_null: Optional[bool] = Field(alias=str("IS_NULL"), default=None)
+    "When `true`, matches if the count is not defined.  When `false` matches if\nthe count is defined."
+    eq: Optional[Any] = Field(alias=str("EQ"), default=None)
+    "Matches if the count is exactly the supplied value."
+    neq: Optional[Any] = Field(alias=str("NEQ"), default=None)
+    "Matches if the count is not the supplied value."
+    in_: Optional[list[Any]] = Field(alias=str("IN"), default=None)
+    "Matches if the count is any of the supplied options."
+    nin: Optional[list[Any]] = Field(alias=str("NIN"), default=None)
+    "Matches if the count is none of the supplied values."
+    gt: Optional[Any] = Field(alias=str("GT"), default=None)
+    "Matches if the count is ordered after (>) the supplied value."
+    lt: Optional[Any] = Field(alias=str("LT"), default=None)
+    "Matches if the count is ordered before (<) the supplied value."
+    gte: Optional[Any] = Field(alias=str("GTE"), default=None)
+    "Matches if the count is ordered after or equal (>=) the supplied value."
+    lte: Optional[Any] = Field(alias=str("LTE"), default=None)
+    "Matches if the count is ordered before or equal (<=) the supplied value."
+
+
+class WhereOptionOrderPosShort(BaseModel):
+    """Filters on equality or order comparisons of an optional count property.  All
+    supplied criteria must match, but usually only one is selected."""
+
+    is_null: Optional[bool] = Field(alias=str("IS_NULL"), default=None)
+    "When `true`, matches if the count is not defined.  When `false` matches if\nthe count is defined."
+    eq: Optional[Any] = Field(alias=str("EQ"), default=None)
+    "Matches if the count is exactly the supplied value."
+    neq: Optional[Any] = Field(alias=str("NEQ"), default=None)
+    "Matches if the count is not the supplied value."
+    in_: Optional[list[Any]] = Field(alias=str("IN"), default=None)
+    "Matches if the count is any of the supplied options."
+    nin: Optional[list[Any]] = Field(alias=str("NIN"), default=None)
+    "Matches if the count is none of the supplied values."
+    gt: Optional[Any] = Field(alias=str("GT"), default=None)
+    "Matches if the count is ordered after (>) the supplied value."
+    lt: Optional[Any] = Field(alias=str("LT"), default=None)
+    "Matches if the count is ordered before (<) the supplied value."
+    gte: Optional[Any] = Field(alias=str("GTE"), default=None)
+    "Matches if the count is ordered after or equal (>=) the supplied value."
+    lte: Optional[Any] = Field(alias=str("LTE"), default=None)
+    "Matches if the count is ordered before or equal (<=) the supplied value."
+
+
+class WhereOrderTimeSpan(BaseModel):
+    """Filters on equality or order comparisons of a time span property.  All supplied
+    criteria must match, but usually only one is selected."""
+
+    eq: Optional["TimeSpanInput"] = Field(alias=str("EQ"), default=None)
+    "Matches if the time span is exactly the supplied value."
+    neq: Optional["TimeSpanInput"] = Field(alias=str("NEQ"), default=None)
+    "Matches if the time span is not the supplied value."
+    in_: Optional[list["TimeSpanInput"]] = Field(alias=str("IN"), default=None)
+    "Matches if the time span is any of the supplied options."
+    nin: Optional[list["TimeSpanInput"]] = Field(alias=str("NIN"), default=None)
+    "Matches if the time span is none of the supplied values."
+    gt: Optional["TimeSpanInput"] = Field(alias=str("GT"), default=None)
+    "Matches if the time span is longer than (>) the supplied value."
+    lt: Optional["TimeSpanInput"] = Field(alias=str("LT"), default=None)
+    "Matches if the time span is shorter than (<) the supplied value."
+    gte: Optional["TimeSpanInput"] = Field(alias=str("GTE"), default=None)
+    "Matches if the time span is longer than or equal to (>=) the supplied value."
+    lte: Optional["TimeSpanInput"] = Field(alias=str("LTE"), default=None)
+    "Matches if the time span is shorter than or equal to (<=) the supplied value."
+
+
+class WhereOptionOrderTimeSpan(BaseModel):
+    """Filters on equality or order comparisons of an optional time span property.  All
+    supplied criteria must match, but usually only one is selected."""
+
+    is_null: Optional[bool] = Field(alias=str("IS_NULL"), default=None)
+    "When `true`, matches if the time span is not defined.  When `false` matches if\nthe time span is defined."
+    eq: Optional["TimeSpanInput"] = Field(alias=str("EQ"), default=None)
+    "Matches if the time span is exactly the supplied value."
+    neq: Optional["TimeSpanInput"] = Field(alias=str("NEQ"), default=None)
+    "Matches if the time span is not the supplied value."
+    in_: Optional[list["TimeSpanInput"]] = Field(alias=str("IN"), default=None)
+    "Matches if the time span is any of the supplied options."
+    nin: Optional[list["TimeSpanInput"]] = Field(alias=str("NIN"), default=None)
+    "Matches if the time span is none of the supplied values."
+    gt: Optional["TimeSpanInput"] = Field(alias=str("GT"), default=None)
+    "Matches if the time span is ordered after (>) the supplied value."
+    lt: Optional["TimeSpanInput"] = Field(alias=str("LT"), default=None)
+    "Matches if the time span is ordered before (<) the supplied value."
+    gte: Optional["TimeSpanInput"] = Field(alias=str("GTE"), default=None)
+    "Matches if the time span is ordered after or equal (>=) the supplied value."
+    lte: Optional["TimeSpanInput"] = Field(alias=str("LTE"), default=None)
+    "Matches if the time span is ordered before or equal (<=) the supplied value."
 
 
 class WhereOrderInt(BaseModel):
@@ -5933,6 +6285,15 @@ class WhereTarget(BaseModel):
     "Matches the calibration role."
 
 
+class WhereUnchargedTime(BaseModel):
+    """Uncharged time filter options.  All specified items must match."""
+
+    category: Optional["WhereEqUnchargedTimeCategory"] = None
+    "Matches the category."
+    duration: Optional["WhereOrderTimeSpan"] = None
+    "Matches the length of the interval."
+
+
 class WhereUser(BaseModel):
     """User filter options.  All specified items must match."""
 
@@ -6312,14 +6673,13 @@ ExposureTimeModeInput.model_rebuild()
 TimeAndCountExposureTimeModeInput.model_rebuild()
 FluxDensity.model_rebuild()
 GaussianInput.model_rebuild()
-GmosNodAndShuffleInput.model_rebuild()
+GmosNodAndShuffleConfigInput.model_rebuild()
 GmosNorthDynamicInput.model_rebuild()
 GmosNorthFpuInput.model_rebuild()
 GmosNorthGratingConfigInput.model_rebuild()
 GmosNorthLongSlitAcquisitionInput.model_rebuild()
 GmosNorthLongSlitInput.model_rebuild()
 GmosNorthImagingInput.model_rebuild()
-GmosNorthStaticInput.model_rebuild()
 GmosSouthDynamicInput.model_rebuild()
 GmosSouthFpuInput.model_rebuild()
 GmosSouthGratingConfigInput.model_rebuild()
@@ -6335,7 +6695,6 @@ GmosSouthMosInput.model_rebuild()
 GmosSouthMosAcquisitionInput.model_rebuild()
 GmosSouthImagingFilterInput.model_rebuild()
 GmosSouthImagingInput.model_rebuild()
-GmosSouthStaticInput.model_rebuild()
 CloneGroupInput.model_rebuild()
 UserSuppliedEphemerisElement.model_rebuild()
 UserSuppliedEphemeris.model_rebuild()
@@ -6349,6 +6708,7 @@ EnumeratedTelescopeConfigGeneratorInput.model_rebuild()
 RandomTelescopeConfigGeneratorInput.model_rebuild()
 SpiralTelescopeConfigGeneratorInput.model_rebuild()
 UniformTelescopeConfigGeneratorInput.model_rebuild()
+FixedGridTelescopeConfigGeneratorInput.model_rebuild()
 PosAngleConstraintInput.model_rebuild()
 ProgramPropertiesInput.model_rebuild()
 ProgramUserPropertiesInput.model_rebuild()
@@ -6360,8 +6720,6 @@ ClassicalInput.model_rebuild()
 LargeProgramInput.model_rebuild()
 QueueInput.model_rebuild()
 ProposalPropertiesInput.model_rebuild()
-RecordGmosNorthVisitInput.model_rebuild()
-RecordGmosSouthVisitInput.model_rebuild()
 ObservingModeInput.model_rebuild()
 VisitorInput.model_rebuild()
 DaytimeCalibrationInput.model_rebuild()
@@ -6370,6 +6728,8 @@ ExchangeInput.model_rebuild()
 ScienceRequirementsInput.model_rebuild()
 SetAllocationsInput.model_rebuild()
 SetTacFeedbackInput.model_rebuild()
+GuideTargetSelectionInput.model_rebuild()
+SetGuideTargetInput.model_rebuild()
 SetProgramReferenceInput.model_rebuild()
 ProgramReferencePropertiesInput.model_rebuild()
 SiderealInput.model_rebuild()
@@ -6406,8 +6766,6 @@ UpdateProgramsInput.model_rebuild()
 UpdateProposalInput.model_rebuild()
 UpdateTargetsInput.model_rebuild()
 WhereDatasetChronicleEntry.model_rebuild()
-RecordFlamingos2VisitInput.model_rebuild()
-RecordIgrins2VisitInput.model_rebuild()
 Flamingos2DynamicInput.model_rebuild()
 Flamingos2FpuMaskInput.model_rebuild()
 Flamingos2LongSlitAcquisitionInput.model_rebuild()
@@ -6438,9 +6796,13 @@ GroupedImagingVariantInput.model_rebuild()
 InterleavedImagingVariantInput.model_rebuild()
 PreImagingVariantInput.model_rebuild()
 GmosNorthImagingFilterInput.model_rebuild()
+GroupConstraintViolationInput.model_rebuild()
+WaiveGroupConstraintInput.model_rebuild()
 WhereCalculatedGroupStanding.model_rebuild()
 GroupPropertiesInput.model_rebuild()
 CreateGroupInput.model_rebuild()
+ScorpioLongSlitInput.model_rebuild()
+ScorpioImagingInput.model_rebuild()
 ImagingScienceRequirementsInput.model_rebuild()
 TooTriggerEditInput.model_rebuild()
 WhereTooTrigger.model_rebuild()
@@ -6461,8 +6823,16 @@ WhereConfigurationRequest.model_rebuild()
 WhereCone.model_rebuild()
 WhereObservationReference.model_rebuild()
 WhereGroup.model_rebuild()
+WhereGroupConstraintWaiver.model_rebuild()
+WhereGroupConstraintViolation.model_rebuild()
+WhereGroupElementId.model_rebuild()
+WhereObservingNight.model_rebuild()
+WhereAttribution.model_rebuild()
+WhereOptionAttribution.model_rebuild()
 WhereObservationQa.model_rebuild()
 WhereDatasetQaCounts.model_rebuild()
+WhereOrderTimeSpan.model_rebuild()
+WhereOptionOrderTimeSpan.model_rebuild()
 WhereProposalReference.model_rebuild()
 WherePartnerLink.model_rebuild()
 WhereProgram.model_rebuild()
@@ -6475,6 +6845,7 @@ WhereProposalPartners.model_rebuild()
 WhereSpectroscopyConfigOption.model_rebuild()
 WhereImagingConfigOption.model_rebuild()
 WhereTarget.model_rebuild()
+WhereUnchargedTime.model_rebuild()
 WhereUser.model_rebuild()
 WhereUserProfile.model_rebuild()
 WhereWavelength.model_rebuild()
