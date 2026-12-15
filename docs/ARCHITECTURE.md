@@ -37,7 +37,9 @@ graphql/operations/**.graphql --run_codegen.py--> src/gpp_client/generated/
   2. It deletes and regenerates `src/gpp_client/generated/`.
   3. It writes `generated/package_environment.py`, recording which environment the code was built for.
 - **Codegen validates operations.** It fails with `InvalidOperationForSchema` when an operation asks for something the schema lacks.
-- **Plugin:** `src/custom_plugins/` holds one ariadne-codegen plugin. It wraps generated input-field aliases in `str()` so Pyright and VS Code type them correctly.
+- **Plugins:** `src/custom_plugins/` holds the ariadne-codegen plugins, listed in both `graphql/codegen/*.toml`:
+  - `AliasStrWrapperPlugin` wraps generated input-field aliases in `str()` so Pyright and VS Code type them correctly.
+  - `TolerantEnumsPlugin` makes every generated enum subclass `gpp_client.tolerant_enum.TolerantEnum`. A string GPP added after codegen becomes a pseudo-member (not listed when iterating) and logs one warning, instead of failing the response. Non-strings still raise.
 - **`convert_to_snake_case` must stay on.** The scheduler depends on it (comment in `graphql/codegen/*.toml`).
 
 The step-by-step procedure is in [agents/schema-update.md](agents/schema-update.md).

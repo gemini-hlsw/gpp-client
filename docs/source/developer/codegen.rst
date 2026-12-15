@@ -134,6 +134,14 @@ The project currently uses:
 
 This plugin corrects alias behavior for wrapped scalar types in the generated code.
 
+``custom_plugins.TolerantEnumsPlugin``
+
+This plugin makes every generated enum subclass
+``gpp_client.tolerant_enum.TolerantEnum``. A string GPP added after the code was
+generated becomes a pseudo-member, not listed when iterating the enum, and one
+warning is logged, so a new value does not fail validation. Non-strings still
+raise.
+
 
 Why Codegen Is Required
 -----------------------
