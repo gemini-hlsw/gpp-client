@@ -1377,10 +1377,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -1483,7 +1479,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -1571,7 +1566,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -2420,10 +2414,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -2526,7 +2516,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -2614,7 +2603,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -3464,10 +3452,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -3570,7 +3554,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -3658,7 +3641,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -4510,10 +4492,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -4616,7 +4594,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -4704,7 +4681,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -5559,10 +5535,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -5665,7 +5637,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -5753,7 +5724,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -6608,10 +6578,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -6714,7 +6680,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -6802,7 +6767,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -7654,10 +7618,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -7760,7 +7720,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -7848,7 +7807,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -8700,10 +8658,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -8806,7 +8760,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -8894,7 +8847,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -9746,10 +9698,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -9852,7 +9800,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -9940,7 +9887,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -10793,10 +10739,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -10899,7 +10841,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -10987,7 +10928,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -11847,10 +11787,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -11953,7 +11889,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -12041,7 +11976,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating
@@ -13964,7 +13898,38 @@ class GraphQLClient(AsyncBaseClient):
                       }
                       system
                       progress {
-                        ...SchedulerGroupProgress
+                        calculationState
+                        value {
+                          status
+                          completed
+                          required
+                          nextWindow {
+                            preferred {
+                              start
+                              end
+                            }
+                            allowed {
+                              start
+                              end
+                            }
+                          }
+                          violations {
+                            code
+                            element {
+                              groupId
+                              observationId
+                            }
+                            night {
+                              site
+                              date
+                            }
+                            subgroupId
+                          }
+                          waived {
+                            id
+                            groupId
+                          }
+                        }
                       }
                       sameNight
                     }
@@ -13974,28 +13939,6 @@ class GraphQLClient(AsyncBaseClient):
                     }
                   }
                 }
-              }
-            }
-
-            fragment SchedulerGroupProgress on GroupProgress {
-              completed
-              nextWindow {
-                end
-                start
-              }
-              required
-              status
-              violations {
-                code
-                element {
-                  observationId
-                  groupId
-                }
-                night {
-                  date
-                  site
-                }
-                subgroupId
               }
             }
 
@@ -14147,10 +14090,6 @@ class GraphQLClient(AsyncBaseClient):
                   }
                 }
               }
-              defaultReadMode
-              explicitReadMode
-              defaultReads
-              explicitReads
               defaultDecker
               explicitDecker
               readoutMode
@@ -14253,7 +14192,6 @@ class GraphQLClient(AsyncBaseClient):
             fragment GnirsImagingDetails on GnirsImaging {
               camera
               defaultWellDepth
-              explicitReadMode
               explicitWellDepth
               filters {
                 exposureTimeMode {
@@ -14341,7 +14279,6 @@ class GraphQLClient(AsyncBaseClient):
               explicitFocusMotorSteps
               explicitGrating
               explicitPrism
-              explicitReadMode
               explicitWellDepth
               filter
               grating

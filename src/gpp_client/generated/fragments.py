@@ -53,10 +53,8 @@ from .enums import (
     GnirsFpuSlit,
     GnirsGrating,
     GnirsPrism,
-    GnirsReadMode,
     GnirsWellDepth,
     GroupConstraintViolationCode,
-    GroupStatus,
     GuideState,
     HiiRegionSpectrum,
     ImageQualityPreset,
@@ -177,10 +175,6 @@ class Flamingos2ImagingDetails(BaseModel):
     initial_filters: list["Flamingos2ImagingDetailsInitialFilters"] = Field(
         alias="initialFilters"
     )
-    default_read_mode: Flamingos2ReadMode = Field(alias="defaultReadMode")
-    explicit_read_mode: Optional[Flamingos2ReadMode] = Field(alias="explicitReadMode")
-    default_reads: Flamingos2Reads = Field(alias="defaultReads")
-    explicit_reads: Optional[Flamingos2Reads] = Field(alias="explicitReads")
     default_decker: Flamingos2Decker = Field(alias="defaultDecker")
     explicit_decker: Optional[Flamingos2Decker] = Field(alias="explicitDecker")
     readout_mode: Flamingos2ReadoutMode = Field(alias="readoutMode")
@@ -1352,7 +1346,6 @@ class GmosSouthLongSlitDetailsCentralWavelength(BaseModel):
 class GnirsImagingDetails(BaseModel):
     camera: GnirsCamera
     default_well_depth: GnirsWellDepth = Field(alias="defaultWellDepth")
-    explicit_read_mode: Optional[GnirsReadMode] = Field(alias="explicitReadMode")
     explicit_well_depth: Optional[GnirsWellDepth] = Field(alias="explicitWellDepth")
     filters: list["GnirsImagingDetailsFilters"]
     initial_filters: list["GnirsImagingDetailsInitialFilters"] = Field(
@@ -1452,7 +1445,6 @@ class GnirsSpectroscopyDetails(BaseModel):
     explicit_focus_motor_steps: Optional[int] = Field(alias="explicitFocusMotorSteps")
     explicit_grating: Optional[GnirsGrating] = Field(alias="explicitGrating")
     explicit_prism: Optional[GnirsPrism] = Field(alias="explicitPrism")
-    explicit_read_mode: Optional[GnirsReadMode] = Field(alias="explicitReadMode")
     explicit_well_depth: Optional[GnirsWellDepth] = Field(alias="explicitWellDepth")
     filter_: GnirsFilter = Field(alias="filter")
     grating: GnirsGrating
@@ -3035,38 +3027,6 @@ class ProgramGroupElementsAllGroupElementsGroupMaximumInterval(BaseModel):
     seconds: Any
 
 
-class SchedulerGroupProgress(BaseModel):
-    completed: Any
-    next_window: Optional["SchedulerGroupProgressNextWindow"] = Field(
-        alias="nextWindow"
-    )
-    required: Any
-    status: GroupStatus
-    violations: list["SchedulerGroupProgressViolations"]
-
-
-class SchedulerGroupProgressNextWindow(BaseModel):
-    end: Optional[Any]
-    start: Any
-
-
-class SchedulerGroupProgressViolations(BaseModel):
-    code: GroupConstraintViolationCode
-    element: Optional["SchedulerGroupProgressViolationsElement"]
-    night: Optional["SchedulerGroupProgressViolationsNight"]
-    subgroup_id: Optional[Any] = Field(alias="subgroupId")
-
-
-class SchedulerGroupProgressViolationsElement(BaseModel):
-    observation_id: Optional[Any] = Field(alias="observationId")
-    group_id: Optional[Any] = Field(alias="groupId")
-
-
-class SchedulerGroupProgressViolationsNight(BaseModel):
-    date: Any
-    site: Site
-
-
 class SchedulerGroupProgressViolationDetails(BaseModel):
     violations: list["SchedulerGroupProgressViolationDetailsViolations"]
 
@@ -3229,7 +3189,6 @@ ObservationWorkflowDetails.model_rebuild()
 OpportunityTargetDetails.model_rebuild()
 ProgramDetail.model_rebuild()
 ProgramGroupElements.model_rebuild()
-SchedulerGroupProgress.model_rebuild()
 SchedulerGroupProgressViolationDetails.model_rebuild()
 SchedulerProposal.model_rebuild()
 TargetCore.model_rebuild()

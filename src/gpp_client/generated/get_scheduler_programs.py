@@ -4,13 +4,17 @@ from pydantic import Field
 
 from .base_model import BaseModel
 from .enums import (
+    CalculationState,
     Existence,
+    GroupConstraintViolationCode,
+    GroupStatus,
     ProgramType,
     ProposalStatus,
     ScienceBand,
+    Site,
     TimeAccountingCategory,
 )
-from .fragments import SchedulerGroupProgress, SchedulerProposal
+from .fragments import SchedulerProposal
 
 
 class GetSchedulerPrograms(BaseModel):
@@ -143,10 +147,83 @@ class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupMaximumInterval(
     seconds: Any
 
 
-class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgress(
-    SchedulerGroupProgress
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgress(BaseModel):
+    calculation_state: CalculationState = Field(alias="calculationState")
+    value: Optional[
+        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValue"
+    ]
+
+
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValue(BaseModel):
+    status: GroupStatus
+    completed: Any
+    required: Any
+    next_window: Optional[
+        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueNextWindow"
+    ] = Field(alias="nextWindow")
+    violations: list[
+        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueViolations"
+    ]
+    waived: list[
+        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueWaived"
+    ]
+
+
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueNextWindow(
+    BaseModel
 ):
-    pass
+    preferred: Optional[
+        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueNextWindowPreferred"
+    ]
+    allowed: "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueNextWindowAllowed"
+
+
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueNextWindowPreferred(
+    BaseModel
+):
+    start: Any
+    end: Optional[Any]
+
+
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueNextWindowAllowed(
+    BaseModel
+):
+    start: Any
+    end: Optional[Any]
+
+
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueViolations(
+    BaseModel
+):
+    code: GroupConstraintViolationCode
+    element: Optional[
+        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueViolationsElement"
+    ]
+    night: Optional[
+        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueViolationsNight"
+    ]
+    subgroup_id: Optional[Any] = Field(alias="subgroupId")
+
+
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueViolationsElement(
+    BaseModel
+):
+    group_id: Optional[Any] = Field(alias="groupId")
+    observation_id: Optional[Any] = Field(alias="observationId")
+
+
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueViolationsNight(
+    BaseModel
+):
+    site: Site
+    date: Any
+
+
+class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueWaived(
+    BaseModel
+):
+    id: Any
+    group_id: Any = Field(alias="groupId")
 
 
 class GetSchedulerProgramsProgramsMatchesAllGroupElementsObservation(BaseModel):
@@ -162,3 +239,7 @@ GetSchedulerProgramsProgramsMatchesTimeCharge.model_rebuild()
 GetSchedulerProgramsProgramsMatchesTimeChargeTime.model_rebuild()
 GetSchedulerProgramsProgramsMatchesAllGroupElements.model_rebuild()
 GetSchedulerProgramsProgramsMatchesAllGroupElementsGroup.model_rebuild()
+GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgress.model_rebuild()
+GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValue.model_rebuild()
+GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueNextWindow.model_rebuild()
+GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgressValueViolations.model_rebuild()

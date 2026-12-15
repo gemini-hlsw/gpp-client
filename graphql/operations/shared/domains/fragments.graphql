@@ -288,10 +288,6 @@ fragment Flamingos2ImagingDetails on Flamingos2Imaging {
       }
     }
   }
-  defaultReadMode
-  explicitReadMode
-  defaultReads
-  explicitReads
   defaultDecker
   explicitDecker
   readoutMode
@@ -302,7 +298,6 @@ fragment Flamingos2ImagingDetails on Flamingos2Imaging {
 fragment GnirsImagingDetails on GnirsImaging {
     camera
     defaultWellDepth
-    explicitReadMode
     explicitWellDepth
     filters {
       exposureTimeMode {
@@ -390,7 +385,6 @@ fragment GnirsSpectroscopyDetails on GnirsSpectroscopy {
     explicitFocusMotorSteps
     explicitGrating
     explicitPrism
-    explicitReadMode
     explicitWellDepth
     filter
     grating

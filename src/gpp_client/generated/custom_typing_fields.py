@@ -163,6 +163,18 @@ class CloneObservationResultGraphQLField(GraphQLField):
         return self
 
 
+class CopiedObservationGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "CopiedObservationGraphQLField":
+        self._alias = alias
+        return self
+
+
+class CopyObservationsResultGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "CopyObservationsResultGraphQLField":
+        self._alias = alias
+        return self
+
+
 class CloneTargetResultGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "CloneTargetResultGraphQLField":
         self._alias = alias
@@ -1645,6 +1657,12 @@ class GroupGraphQLField(GraphQLField):
         return self
 
 
+class GroupWindowIntervalGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "GroupWindowIntervalGraphQLField":
+        self._alias = alias
+        return self
+
+
 class GroupWindowGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "GroupWindowGraphQLField":
         self._alias = alias
@@ -1707,6 +1725,12 @@ class GroupStandingGraphQLField(GraphQLField):
 
 class CalculatedGroupStandingGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "CalculatedGroupStandingGraphQLField":
+        self._alias = alias
+        return self
+
+
+class CalculatedGroupProgressGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "CalculatedGroupProgressGraphQLField":
         self._alias = alias
         return self
 

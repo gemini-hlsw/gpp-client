@@ -468,6 +468,29 @@ class CloneObservationInput(BaseModel):
     "Which steps, if any, of the source's materialized sequences to copy into the\nclone.  Any mode other than NONE cannot be combined with an observing mode or\nscience requirements edit in SET.  When SET edits the asterism, only the\nscience sequence is copied and the acquisition is generated for the new\ntargets; copied science steps keep their exposure times regardless."
 
 
+class CopyObservationsInput(BaseModel):
+    """Describes a copy of observations to another program.  The copies bring their
+    targets, which are shared with identical targets already in the destination
+    program, and their custom SED files.  They start with no execution history."""
+
+    observation_ids: list[Any] = Field(alias=str("observationIds"))
+    "The observations to copy, at most 100.  They must all belong to one program.\nThey are copied in the order that program lists them, whatever their order here."
+    destination_program_id: Any = Field(alias=str("destinationProgramId"))
+    "The destination program, which must differ from the observations' program."
+    group_id: Optional[Any] = Field(alias=str("groupId"), default=None)
+    "The group to place the copies in.  When neither this nor `afterObservationId`\nis given the copies go to the top level of the program."
+    after_observation_id: Optional[Any] = Field(
+        alias=str("afterObservationId"), default=None
+    )
+    "An observation of the destination program to place the copies directly after.\nMay not be combined with `groupId`."
+    copy_finder_charts: bool = Field(alias=str("copyFinderCharts"), default=False)
+    "Whether the finder charts linked to the observations are copied."
+    copy_mos_masks: bool = Field(alias=str("copyMosMasks"), default=False)
+    "Whether the MOS masks the observations use are copied.  When they are not, the\ncopies have no mask selected."
+    sequence: CloneSequenceMode = CloneSequenceMode.NONE
+    "Which steps, if any, of each source's materialized sequences are copied.\nCopied steps that use a MOS mask need `copyMosMasks`."
+
+
 class CloneTargetInput(BaseModel):
     """Describes a target clone operation, making any edits in the `SET` parameter and replacing the target in the selected `REPLACE_IN` observations"""
 
@@ -3241,6 +3264,14 @@ class Flamingos2ImagingFilterInput(BaseModel):
         alias=str("exposureTimeMode"), default=None
     )
     "Exposure time mode for this filter.\nIf not specified, it is taken from the observation's requirements."
+    explicit_read_mode: Optional[Flamingos2ReadMode] = Field(
+        alias=str("explicitReadMode"), default=None
+    )
+    "Explicit read mode for this filter in time-and-count mode.  If not specified,\nthe read mode is Auto.  Ignored, and stored as Auto, in signal-to-noise mode,\nwhere the ITC selects the read mode instead."
+    explicit_reads: Optional[Flamingos2Reads] = Field(
+        alias=str("explicitReads"), default=None
+    )
+    "Explicit reads for this filter in time-and-count mode.  If not specified, the\nreads follow the read mode.  Ignored in signal-to-noise mode."
 
 
 class Flamingos2ImagingInput(BaseModel):
@@ -3250,14 +3281,6 @@ class Flamingos2ImagingInput(BaseModel):
     "Details specific to the type of imaging being performed.  On creation, if not\nspecified, defaults to a grouped variant with an increasing-wavelength,\n30 arcsec spiral offset generator."
     filters: Optional[list["Flamingos2ImagingFilterInput"]] = None
     "The filters field must be specified with at least one filter. It cannot be\nunset with a null value."
-    explicit_read_mode: Optional[Flamingos2ReadMode] = Field(
-        alias=str("explicitReadMode"), default=None
-    )
-    "The explicitReadMode field may be unset by assigning a null value, or ignored by skipping it altogether"
-    explicit_reads: Optional[Flamingos2Reads] = Field(
-        alias=str("explicitReads"), default=None
-    )
-    "The explicitReads field may be unset by assigning a null value, or ignored by skipping it altogether"
     explicit_decker: Optional[Flamingos2Decker] = Field(
         alias=str("explicitDecker"), default=None
     )
@@ -3360,6 +3383,10 @@ class GnirsImagingFilterInput(BaseModel):
     "Exposure time mode for this filter.\nIf not specified, it is taken from the observation's requirements."
     coadds: Optional[Any] = None
     "Coadds per frame for this filter in time-and-count mode.  If not specified,\ndefaults to 1.  Forced to 1 in signal-to-noise mode, where the ITC chooses the\ncoadds instead."
+    explicit_read_mode: Optional[GnirsReadMode] = Field(
+        alias=str("explicitReadMode"), default=None
+    )
+    "Explicit read mode for this filter in time-and-count mode.  If not specified,\nthe read mode is Auto: derived from the filter's exposure time.  Ignored, and\nstored as Auto, in signal-to-noise mode, where the ITC selects the read mode\ninstead."
 
 
 class GnirsImagingAcquisitionInput(BaseModel):
@@ -3388,10 +3415,6 @@ class GnirsImagingInput(BaseModel):
     "The filters field must be specified with at least one filter. It cannot be\nunset with a null value."
     camera: Optional[GnirsCamera] = None
     "The camera (determines the pixel scale).  Required on creation."
-    explicit_read_mode: Optional[GnirsReadMode] = Field(
-        alias=str("explicitReadMode"), default=None
-    )
-    "The explicitReadMode field may be unset by assigning a null value, or ignored by skipping it altogether"
     explicit_well_depth: Optional[GnirsWellDepth] = Field(
         alias=str("explicitWellDepth"), default=None
     )
@@ -3411,6 +3434,10 @@ class GnirsCentralWavelengthConfigInput(BaseModel):
     "Exposure time mode for this central wavelength.  If not specified, it is\ntaken from the observation's requirements.  On a telluric calibration a value\noverrides the mode derived from the science observation and survives\nrecalculation; null clears the override.  Null is only valid on a telluric,\nwhose wavelength list must then match its current configuration in order."
     coadds: Optional[Any] = None
     "Coadds per frame for this central wavelength in time-and-count mode.  Defaults\nto 1 when not specified.  Forced to 1 in signal-to-noise mode, where the ITC\nchooses the coadds instead."
+    explicit_read_mode: Optional[GnirsReadMode] = Field(
+        alias=str("explicitReadMode"), default=None
+    )
+    "Explicit read mode for this central wavelength in time-and-count mode.  If not\nspecified, the read mode is Auto: derived from the exposure time.  Ignored, and\nstored as Auto, in signal-to-noise mode, where the ITC selects the read mode\ninstead.  A telluric calibration's read mode cannot be set."
 
 
 class GnirsSpectroscopyAcquisitionInput(BaseModel):
@@ -3493,9 +3520,6 @@ class GnirsSpectroscopyInput(BaseModel):
     explicit_focus_motor_steps: Optional[int] = Field(
         alias=str("explicitFocusMotorSteps"), default=None
     )
-    explicit_read_mode: Optional[GnirsReadMode] = Field(
-        alias=str("explicitReadMode"), default=None
-    )
     explicit_well_depth: Optional[GnirsWellDepth] = Field(
         alias=str("explicitWellDepth"), default=None
     )
@@ -3535,9 +3559,6 @@ class GnirsLongSlitInput(BaseModel):
     explicit_focus_motor_steps: Optional[int] = Field(
         alias=str("explicitFocusMotorSteps"), default=None
     )
-    explicit_read_mode: Optional[GnirsReadMode] = Field(
-        alias=str("explicitReadMode"), default=None
-    )
     explicit_well_depth: Optional[GnirsWellDepth] = Field(
         alias=str("explicitWellDepth"), default=None
     )
@@ -3576,9 +3597,6 @@ class GnirsIfuInput(BaseModel):
     )
     explicit_focus_motor_steps: Optional[int] = Field(
         alias=str("explicitFocusMotorSteps"), default=None
-    )
-    explicit_read_mode: Optional[GnirsReadMode] = Field(
-        alias=str("explicitReadMode"), default=None
     )
     explicit_well_depth: Optional[GnirsWellDepth] = Field(
         alias=str("explicitWellDepth"), default=None
@@ -3779,6 +3797,8 @@ class GroupPropertiesInput(BaseModel):
         alias=str("maximumInterval"), default=None
     )
     "If specified, elements will be separated by at most `maximumInterval`."
+    strict_intervals: Optional[bool] = Field(alias=str("strictIntervals"), default=None)
+    "If true, a violation of the minimum or maximum interval makes the group\nunschedulable until it is waived.  If false, the violation is permitted and\nthe group carries on.  Defaults to false if left unspecified.  A change\napplies to the violations that have already happened: turning it on makes\nevery permitted interval violation that isn't waived count against the\ngroup, and turning it off permits them."
     same_night: Optional[bool] = Field(alias=str("sameNight"), default=None)
     "If true, all observations in this group must be scheduled on the same night.\nMutually exclusive with `maximumInterval`.\nOnly valid for AND groups."
     minimum_observations_per_night: Optional[Any] = Field(
@@ -3878,6 +3898,8 @@ class ScorpioImagingInput(BaseModel):
         alias=str("channelSelection"), default=None
     )
     "The arms used for science.  Only VIS_ONLY is currently supported, and it is\nthe value used when skipped.  It cannot be unset with a null value."
+    step_count: Optional[Any] = Field(alias=str("stepCount"), default=None)
+    "Number of science object steps, one at each offset.  Defaults to 1 on create.\nIt cannot be unset with a null value."
     g: Optional["ExposureTimeModeInput"] = None
     "Exposure time mode of the g channel.  It cannot be unset with a null value."
     r: Optional["ExposureTimeModeInput"] = None
@@ -4864,6 +4886,10 @@ class WhereGroup(BaseModel):
         alias=str("maximumInterval"), default=None
     )
     "Matches the group's maximum interval between elements, if any."
+    strict_intervals: Optional["WhereBoolean"] = Field(
+        alias=str("strictIntervals"), default=None
+    )
+    "Matches whether violations of the group's intervals make it unschedulable."
     same_night: Optional["WhereBoolean"] = Field(alias=str("sameNight"), default=None)
     "Matches whether the group's elements must all be observed in one night."
     minimum_observations_per_night: Optional["WhereOptionOrderPosShort"] = Field(
