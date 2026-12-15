@@ -1056,6 +1056,12 @@ class ScorpioVisReadoutMode(str, Enum):
     FAST = "FAST"
 
 
+class ScorpioFpuMaskType(str, Enum):
+    IMAGING = "IMAGING"
+    LONG_SLIT = "LONG_SLIT"
+    COLD_BLOCK = "COLD_BLOCK"
+
+
 class ScorpioDisperser(str, Enum):
     OUT = "OUT"
     VPH = "VPH"

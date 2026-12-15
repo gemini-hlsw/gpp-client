@@ -36,6 +36,7 @@ from .custom_typing_fields import (
     CalculatedCategorizedTimeRangeGraphQLField,
     CalculatedExecutedStepsGraphQLField,
     CalculatedExecutionDigestGraphQLField,
+    CalculatedGroupProgressGraphQLField,
     CalculatedGroupStandingGraphQLField,
     CalculatedObservationWorkflowGraphQLField,
     CalibrationDigestGraphQLField,
@@ -88,6 +89,8 @@ from .custom_typing_fields import (
     ConstraintSetGraphQLField,
     CoordinateLimitsGraphQLField,
     CoordinatesGraphQLField,
+    CopiedObservationGraphQLField,
+    CopyObservationsResultGraphQLField,
     CreateCallForProposalsResultGraphQLField,
     CreateGroupResultGraphQLField,
     CreateObservationResultGraphQLField,
@@ -239,6 +242,7 @@ from .custom_typing_fields import (
     GroupSelectResultGraphQLField,
     GroupStandingGraphQLField,
     GroupWindowGraphQLField,
+    GroupWindowIntervalGraphQLField,
     GuideAvailabilityPeriodGraphQLField,
     GuideEnvironmentGraphQLField,
     GuideTargetGraphQLField,
@@ -1595,6 +1599,41 @@ class CalculatedExecutionDigestFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "CalculatedExecutionDigestFields":
+        self._alias = alias
+        return self
+
+
+class CalculatedGroupProgressFields(GraphQLField):
+    """A group's progress, as last calculated in the background, together with its
+    standing (`CalculatedGroupStanding`), whose calculation state it shares.
+
+    The progress is recalculated whenever something that may change it happens:
+    a change to the group or one of its observations, an observation in its tree
+    starting or completing, or the time for observing a group's next element
+    running out, or no longer being preferred.  Until then `calculationState` is
+    `PENDING` (or `RETRY`, after a failed calculation), and `value` is the progress
+    last calculated, which may be out of date.  It is `READY` once the progress
+    reflects everything recorded."""
+
+    calculation_state: "CalculatedGroupProgressGraphQLField" = (
+        CalculatedGroupProgressGraphQLField("calculationState")
+    )
+    "The current state of the background calculation."
+
+    @classmethod
+    def value(cls) -> "GroupProgressFields":
+        """The progress, as last calculated.  Null until the group is first calculated."""
+        return GroupProgressFields("value")
+
+    def fields(
+        self,
+        *subfields: Union[CalculatedGroupProgressGraphQLField, "GroupProgressFields"],
+    ) -> "CalculatedGroupProgressFields":
+        """Subfields should come from the CalculatedGroupProgressFields class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "CalculatedGroupProgressFields":
         self._alias = alias
         return self
 
@@ -3095,6 +3134,59 @@ class CoordinatesFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "CoordinatesFields":
+        self._alias = alias
+        return self
+
+
+class CopiedObservationFields(GraphQLField):
+    """An observation copied to another program."""
+
+    original_observation_id: "CopiedObservationGraphQLField" = (
+        CopiedObservationGraphQLField("originalObservationId")
+    )
+    "The observation the copy was made from."
+
+    @classmethod
+    def new_observation(cls) -> "ObservationFields":
+        """The copy, in the destination program."""
+        return ObservationFields("newObservation")
+
+    def fields(
+        self, *subfields: Union[CopiedObservationGraphQLField, "ObservationFields"]
+    ) -> "CopiedObservationFields":
+        """Subfields should come from the CopiedObservationFields class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "CopiedObservationFields":
+        self._alias = alias
+        return self
+
+
+class CopyObservationsResultFields(GraphQLField):
+    """The result of copying observations to another program."""
+
+    @classmethod
+    def copies(cls) -> "CopiedObservationFields":
+        """The copies, in the order they were placed in the destination program."""
+        return CopiedObservationFields("copies")
+
+    has_more: "CopyObservationsResultGraphQLField" = CopyObservationsResultGraphQLField(
+        "hasMore"
+    )
+    "Always `false`: every copy is returned."
+
+    def fields(
+        self,
+        *subfields: Union[
+            CopyObservationsResultGraphQLField, "CopiedObservationFields"
+        ],
+    ) -> "CopyObservationsResultFields":
+        """Subfields should come from the CopyObservationsResultFields class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "CopyObservationsResultFields":
         self._alias = alias
         return self
 
@@ -5051,22 +5143,6 @@ class Flamingos2ImagingFields(GraphQLField):
         """Filters as initially selected when creating the imaging mode."""
         return Flamingos2ImagingFilterFields("initialFilters")
 
-    default_read_mode: "Flamingos2ImagingGraphQLField" = Flamingos2ImagingGraphQLField(
-        "defaultReadMode"
-    )
-    "Default read mode."
-    explicit_read_mode: "Flamingos2ImagingGraphQLField" = Flamingos2ImagingGraphQLField(
-        "explicitReadMode"
-    )
-    "Optional explicitly specified F2 ReadMode. If set it overrides the default."
-    default_reads: "Flamingos2ImagingGraphQLField" = Flamingos2ImagingGraphQLField(
-        "defaultReads"
-    )
-    "Default reads."
-    explicit_reads: "Flamingos2ImagingGraphQLField" = Flamingos2ImagingGraphQLField(
-        "explicitReads"
-    )
-    "Optional explicitly specified F2 Reads. If set it overrides the default."
     decker: "Flamingos2ImagingGraphQLField" = Flamingos2ImagingGraphQLField("decker")
     "The decker field is either explicitly specified in explicitDecker or else taken\nfrom defaultDecker."
     default_decker: "Flamingos2ImagingGraphQLField" = Flamingos2ImagingGraphQLField(
@@ -5120,6 +5196,15 @@ class Flamingos2ImagingFilterFields(GraphQLField):
         """Exposure time mode for this filter.
         If not specified, it is taken from the observation's requirements."""
         return ExposureTimeModeFields("exposureTimeMode")
+
+    explicit_read_mode: "Flamingos2ImagingFilterGraphQLField" = (
+        Flamingos2ImagingFilterGraphQLField("explicitReadMode")
+    )
+    "Explicitly specified read mode for this filter in time-and-count mode.  When\nnull (Auto), the Bright read mode is used in time-and-count mode.  Always null\nin signal-to-noise mode, where the ITC selects the read mode instead."
+    explicit_reads: "Flamingos2ImagingFilterGraphQLField" = (
+        Flamingos2ImagingFilterGraphQLField("explicitReads")
+    )
+    "Explicitly specified reads for this filter in time-and-count mode.  When null,\nthe reads follow the read mode.  Always null in signal-to-noise mode."
 
     def fields(
         self,
@@ -8512,6 +8597,10 @@ class GnirsCentralWavelengthConfigFields(GraphQLField):
         GnirsCentralWavelengthConfigGraphQLField("coadds")
     )
     "Coadds per frame in time-and-count mode.  Always 1 in signal-to-noise mode,\nwhere the ITC chooses the coadds instead."
+    explicit_read_mode: "GnirsCentralWavelengthConfigGraphQLField" = (
+        GnirsCentralWavelengthConfigGraphQLField("explicitReadMode")
+    )
+    "Explicitly specified read mode for this central wavelength in time-and-count\nmode.  When null (Auto), the read mode is derived from the exposure time.\nAlways null in signal-to-noise mode, where the ITC selects the read mode\ninstead, and on a telluric calibration."
 
     def fields(
         self,
@@ -8705,9 +8794,6 @@ class GnirsIfuFields(GraphQLField):
     decker: "GnirsIfuGraphQLField" = GnirsIfuGraphQLField("decker")
     explicit_decker: "GnirsIfuGraphQLField" = GnirsIfuGraphQLField("explicitDecker")
     default_decker: "GnirsIfuGraphQLField" = GnirsIfuGraphQLField("defaultDecker")
-    explicit_read_mode: "GnirsIfuGraphQLField" = GnirsIfuGraphQLField(
-        "explicitReadMode"
-    )
     well_depth: "GnirsIfuGraphQLField" = GnirsIfuGraphQLField("wellDepth")
     explicit_well_depth: "GnirsIfuGraphQLField" = GnirsIfuGraphQLField(
         "explicitWellDepth"
@@ -8769,10 +8855,6 @@ class GnirsImagingFields(GraphQLField):
 
     camera: "GnirsImagingGraphQLField" = GnirsImagingGraphQLField("camera")
     "The camera (determines the pixel scale)."
-    explicit_read_mode: "GnirsImagingGraphQLField" = GnirsImagingGraphQLField(
-        "explicitReadMode"
-    )
-    "Optional explicitly specified read mode.  If not set, the read mode is\nderived from each filter's exposure time."
     well_depth: "GnirsImagingGraphQLField" = GnirsImagingGraphQLField("wellDepth")
     "The wellDepth field is either explicitly specified in explicitWellDepth or\nelse taken from defaultWellDepth."
     explicit_well_depth: "GnirsImagingGraphQLField" = GnirsImagingGraphQLField(
@@ -8870,6 +8952,10 @@ class GnirsImagingFilterFields(GraphQLField):
 
     coadds: "GnirsImagingFilterGraphQLField" = GnirsImagingFilterGraphQLField("coadds")
     "Coadds per frame for this filter in time-and-count mode.  Always 1 in\nsignal-to-noise mode, where the ITC chooses the coadds instead."
+    explicit_read_mode: "GnirsImagingFilterGraphQLField" = (
+        GnirsImagingFilterGraphQLField("explicitReadMode")
+    )
+    "Explicitly specified read mode for this filter in time-and-count mode.  When\nnull (Auto), the read mode is derived from the filter's exposure time.  Always\nnull in signal-to-noise mode, where the ITC selects the read mode instead."
 
     def fields(
         self,
@@ -8950,9 +9036,6 @@ class GnirsLongSlitFields(GraphQLField):
     )
     default_decker: "GnirsLongSlitGraphQLField" = GnirsLongSlitGraphQLField(
         "defaultDecker"
-    )
-    explicit_read_mode: "GnirsLongSlitGraphQLField" = GnirsLongSlitGraphQLField(
-        "explicitReadMode"
     )
     well_depth: "GnirsLongSlitGraphQLField" = GnirsLongSlitGraphQLField("wellDepth")
     explicit_well_depth: "GnirsLongSlitGraphQLField" = GnirsLongSlitGraphQLField(
@@ -9053,9 +9136,6 @@ class GnirsSpectroscopyFields(GraphQLField):
     )
     default_decker: "GnirsSpectroscopyGraphQLField" = GnirsSpectroscopyGraphQLField(
         "defaultDecker"
-    )
-    explicit_read_mode: "GnirsSpectroscopyGraphQLField" = GnirsSpectroscopyGraphQLField(
-        "explicitReadMode"
     )
     well_depth: "GnirsSpectroscopyGraphQLField" = GnirsSpectroscopyGraphQLField(
         "wellDepth"
@@ -9344,6 +9424,8 @@ class GroupFields(GraphQLField):
     def maximum_interval(cls) -> "TimeSpanFields":
         return TimeSpanFields("maximumInterval")
 
+    strict_intervals: "GroupGraphQLField" = GroupGraphQLField("strictIntervals")
+    "Whether a violation of `minimumInterval` or `maximumInterval` makes the group\nunschedulable until it is waived.  When false, the default, the violation is\nreported in the group's `GroupProgress.permitted` and the group carries on,\nand the intervals limit only when the next element is preferred, not when it\nis allowed (see `GroupWindow`).  Violations of the group's other constraints\nalways make it unschedulable until waived."
     same_night: "GroupGraphQLField" = GroupGraphQLField("sameNight")
     "If true, all observations in this group must be scheduled on the same night.\nMutually exclusive with `maximumInterval`.\nOnly valid for AND groups."
     minimum_observations_per_night: "GroupGraphQLField" = GroupGraphQLField(
@@ -9396,18 +9478,19 @@ class GroupFields(GraphQLField):
         return CalculatedBandedTimeFields("timeEstimateBanded")
 
     @classmethod
-    def progress(cls) -> "GroupProgressFields":
+    def progress(cls) -> "CalculatedGroupProgressFields":
         """The group's progress toward satisfying its constraints: how many elements
         are complete, whether the group is complete or can no longer be completed,
-        and when and what may be observed next.  Calculated when queried, so it is
-        never out of date.  Null for a deleted group."""
-        return GroupProgressFields("progress")
+        and when and what may be observed next.  Calculated in the background with
+        the group's `standing`, whose calculation state it shares: see
+        `CalculatedGroupProgress`.  Null for a deleted group."""
+        return CalculatedGroupProgressFields("progress")
 
     @classmethod
     def standing(cls) -> "CalculatedGroupStandingFields":
         """Whether the groups around this one, itself included, still want work in it.
         Calculated in the background when something relevant changes (or when time
-        passing may change it), so it may briefly lag `progress`: see
+        passing may change it), together with `progress`: see
         `CalculatedGroupStanding`.  Null for a deleted group."""
         return CalculatedGroupStandingFields("standing")
 
@@ -9437,10 +9520,10 @@ class GroupFields(GraphQLField):
             GroupGraphQLField,
             "CalculatedBandedTimeFields",
             "CalculatedCategorizedTimeRangeFields",
+            "CalculatedGroupProgressFields",
             "CalculatedGroupStandingFields",
             "GroupConstraintWaiverFields",
             "GroupElementFields",
-            "GroupProgressFields",
             "ProgramFields",
             "TimeSpanFields",
         ],
@@ -9638,8 +9721,8 @@ class GroupProgressFields(GraphQLField):
     @classmethod
     def violations(cls) -> "GroupConstraintViolationFields":
         """Why the group can no longer be completed: the violations of its constraints
-        that no waiver accepts.  Empty unless unschedulable.  A subgroup's own
-        violations are on its own `progress`."""
+        that are neither waived nor permitted.  Empty unless unschedulable.  A
+        subgroup's own violations are on its own `progress`."""
         return GroupConstraintViolationFields("violations")
 
     @classmethod
@@ -9648,6 +9731,16 @@ class GroupProgressFields(GraphQLField):
         otherwise make it unschedulable.  An ongoing, complete or unschedulable group
         may have them."""
         return GroupConstraintWaiverFields("waived")
+
+    @classmethod
+    def permitted(cls) -> "GroupConstraintViolationFields":
+        """The violations of the group's constraints that its own settings permit, so
+        that they don't make it unschedulable and need no waiver: for now, the
+        `MINIMUM_INTERVAL` and `MAXIMUM_INTERVAL` violations of a group whose
+        intervals aren't strict (see `Group.strictIntervals`).  A violation that a
+        waiver accepts is listed by its waiver in `waived` instead.  An ongoing,
+        complete or unschedulable group may have them."""
+        return GroupConstraintViolationFields("permitted")
 
     def fields(
         self,
@@ -9728,21 +9821,68 @@ class GroupStandingFields(GraphQLField):
 
 class GroupWindowFields(GraphQLField):
     """When the next element of a group may be observed, given the completions so far.
+
+    The window distinguishes a preferred interval from an allowed one.  `allowed`
+    is when the element may be observed without making the group unschedulable.
+    `preferred` is `allowed` trimmed to fit the group's `minimumInterval` and
+    `maximumInterval`, and so always lies within it.  When `strictIntervals` is
+    true, the intervals limit `allowed` too, and the two are the same.  Otherwise
+    `allowed` ignores them.  A waiver that accepts an interval's violation lifts
+    that interval from `allowed` alone, as if it weren't strict.
+
     The window reflects only the group's own constraints.  The program's active
     period and each observation's timing windows also apply, and are left to the
     scheduler to combine with it."""
 
-    start: "GroupWindowGraphQLField" = GroupWindowGraphQLField("start")
-    "The earliest time the next element may start, per the minimum interval, or\nthe end of the night in progress once it holds the group's maximum\nobservations per night."
-    end: "GroupWindowGraphQLField" = GroupWindowGraphQLField("end")
-    "The latest time the next element may finish, per the maximum interval, the\nend of the night for a same-night group, or the end of the night in progress\nwhile it is short of the group's minimum observations per night.  Null if\nthere is no such limit.\nFitting an observation into the window (say, by its time estimate) is left to\nthe scheduler."
+    @classmethod
+    def preferred(cls) -> "GroupWindowIntervalFields":
+        """`allowed`, trimmed to start no earlier than `minimumInterval` after the last
+        completion, and to end no later than `maximumInterval` after it.  The element
+        is late once this has ended, by the time since.  Null when trimming leaves
+        nothing, as when the night ends before the minimum interval has passed, or
+        the next night starts after the maximum."""
+        return GroupWindowIntervalFields("preferred")
 
-    def fields(self, *subfields: GroupWindowGraphQLField) -> "GroupWindowFields":
+    @classmethod
+    def allowed(cls) -> "GroupWindowIntervalFields":
+        """When the next element may be observed without making the group
+        unschedulable.  It starts at the last completion, or later: after a strict
+        minimum interval, or at the end of the night in progress once it holds the
+        group's maximum observations per night.  It ends at the earliest of: after a
+        strict maximum interval, the end of the night for a same-night group, and the
+        end of the night in progress while it is short of the group's minimum
+        observations per night."""
+        return GroupWindowIntervalFields("allowed")
+
+    def fields(
+        self, *subfields: Union[GroupWindowGraphQLField, "GroupWindowIntervalFields"]
+    ) -> "GroupWindowFields":
         """Subfields should come from the GroupWindowFields class"""
         self._subfields.extend(subfields)
         return self
 
     def alias(self, alias: str) -> "GroupWindowFields":
+        self._alias = alias
+        return self
+
+
+class GroupWindowIntervalFields(GraphQLField):
+    """One of a `GroupWindow`'s intervals.  Fitting an observation into it (say, by
+    its time estimate) is left to the scheduler."""
+
+    start: "GroupWindowIntervalGraphQLField" = GroupWindowIntervalGraphQLField("start")
+    "The earliest time the next element may start."
+    end: "GroupWindowIntervalGraphQLField" = GroupWindowIntervalGraphQLField("end")
+    "The latest time the next element may finish.  Null if nothing limits it."
+
+    def fields(
+        self, *subfields: GroupWindowIntervalGraphQLField
+    ) -> "GroupWindowIntervalFields":
+        """Subfields should come from the GroupWindowIntervalFields class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "GroupWindowIntervalFields":
         self._alias = alias
         return self
 
@@ -13660,7 +13800,7 @@ class ScorpioAtomFields(GraphQLField):
 
 class ScorpioDynamicFields(GraphQLField):
     """SCORPIO instrument configuration for a single step.  Only the visible channels
-    and the long slit are represented.  A channel that is off is null."""
+    are represented.  A channel that is off is null."""
 
     @classmethod
     def g(cls) -> "ScorpioVisChannelFields":
@@ -13678,7 +13818,10 @@ class ScorpioDynamicFields(GraphQLField):
     def z(cls) -> "ScorpioVisChannelFields":
         return ScorpioVisChannelFields("z")
 
+    fpu_mask: "ScorpioDynamicGraphQLField" = ScorpioDynamicGraphQLField("fpuMask")
+    "Focal plane mask in use."
     fpu: "ScorpioDynamicGraphQLField" = ScorpioDynamicGraphQLField("fpu")
+    "The slit, when the focal plane mask is LONG_SLIT."
     disperser: "ScorpioDynamicGraphQLField" = ScorpioDynamicGraphQLField("disperser")
 
     def fields(
@@ -13763,6 +13906,8 @@ class ScorpioImagingFields(GraphQLField):
         "channelSelection"
     )
     "The arms used for science.  Only VIS_ONLY is currently supported."
+    step_count: "ScorpioImagingGraphQLField" = ScorpioImagingGraphQLField("stepCount")
+    "Number of science object steps, one at each offset.  Each step takes the\nexposure count of every channel.  Sky steps are not included."
 
     @classmethod
     def g(cls) -> "ExposureTimeModeFields":
@@ -16781,7 +16926,11 @@ class UnchargedTimeSelectResultFields(GraphQLField):
 
     @classmethod
     def totals(cls) -> "UnchargedTimeTotalsFields":
-        """Totals of everything that matches `WHERE`, including any matches beyond `LIMIT`."""
+        """Totals of everything that matches `WHERE`, including matches before
+        `OFFSET_AT` or `OFFSET_AFTER` and beyond `LIMIT`.  They are worked out
+        again for each request, so if time is reported or changes while a client
+        pages through the matches, the totals of the later pages include it, even if
+        it comes before their offset."""
         return UnchargedTimeTotalsFields("totals")
 
     @classmethod

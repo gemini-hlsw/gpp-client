@@ -15,6 +15,7 @@ from .custom_fields import (
     CloneObservationResultFields,
     CloneTargetResultFields,
     ConfigurationRequestFields,
+    CopyObservationsResultFields,
     CreateCallForProposalsResultFields,
     CreateGroupResultFields,
     CreateObservationResultFields,
@@ -82,6 +83,7 @@ from .input_types import (
     CloneObservationInput,
     CloneTargetInput,
     ConditionsEntryInput,
+    CopyObservationsInput,
     CreateCallForProposalsInput,
     CreateConfigurationRequestInput,
     CreateGroupInput,
@@ -316,6 +318,23 @@ class Mutation:
         }
         return CloneObservationResultFields(
             field_name="cloneObservation", arguments=cleared_arguments
+        )
+
+    @classmethod
+    def copy_observations(
+        cls, input: CopyObservationsInput
+    ) -> CopyObservationsResultFields:
+        """Copies observations to another program.  Read access to the observations'
+        program and edit access to the destination program are required.  Either
+        every observation is copied or none is."""
+        arguments: dict[str, dict[str, Any]] = {
+            "input": {"type": "CopyObservationsInput!", "value": input}
+        }
+        cleared_arguments = {
+            key: value for key, value in arguments.items() if value["value"] is not None
+        }
+        return CopyObservationsResultFields(
+            field_name="copyObservations", arguments=cleared_arguments
         )
 
     @classmethod
@@ -974,8 +993,10 @@ class Mutation:
     ) -> WaiveGroupConstraintResultFields:
         """Accepts one violation of a group's constraints, so that it no longer counts
         against the group.  The violation must have happened: it must be one the
-        group's progress lists among its `violations`.  Anyone who may edit the
-        group may waive its violations."""
+        group's progress lists among its `violations` or `permitted`.  Waiving a
+        permitted violation only acknowledges it, and keeps it accepted should the
+        group's intervals later become strict.  Anyone who may edit the group may
+        waive its violations."""
         arguments: dict[str, dict[str, Any]] = {
             "input": {"type": "WaiveGroupConstraintInput!", "value": input}
         }

@@ -24,12 +24,3 @@ fragment SchedulerProposal on Proposal {
   }
 }
 
-fragment SchedulerGroupProgress on GroupProgress {
-  completed
-  nextWindow {
-    end
-    start
-  }
-  required
-  status
-}

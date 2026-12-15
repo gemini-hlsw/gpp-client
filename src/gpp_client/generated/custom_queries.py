@@ -535,6 +535,8 @@ class Query:
         last_night: Any,
         *,
         where: Optional[WhereUnchargedTime] = None,
+        offset_at: Optional[Any] = None,
+        offset_after: Optional[Any] = None,
         limit: Optional[Any] = None,
     ) -> UnchargedTimeSelectResultFields:
         """Night time at a site that isn't charged to any program: between visits, before
@@ -564,6 +566,8 @@ class Query:
             "firstNight": {"type": "Date!", "value": first_night},
             "lastNight": {"type": "Date!", "value": last_night},
             "WHERE": {"type": "WhereUnchargedTime", "value": where},
+            "OFFSET_AT": {"type": "Timestamp", "value": offset_at},
+            "OFFSET_AFTER": {"type": "Timestamp", "value": offset_after},
             "LIMIT": {"type": "NonNegInt", "value": limit},
         }
         cleared_arguments = {
