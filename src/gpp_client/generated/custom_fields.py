@@ -16,6 +16,7 @@ from .custom_typing_fields import (
     AllDetectorEstimatesGraphQLField,
     AllocationGraphQLField,
     AltairGraphQLField,
+    AndGroupConstraintsGraphQLField,
     AngleGraphQLField,
     ArchiveDuplicationGraphQLField,
     ArchiveMatchGraphQLField,
@@ -232,6 +233,7 @@ from .custom_typing_fields import (
     GnirsStaticGraphQLField,
     GnirsStepGraphQLField,
     GoaPropertiesGraphQLField,
+    GroupConstraintsGraphQLField,
     GroupConstraintViolationGraphQLField,
     GroupConstraintWaiverGraphQLField,
     GroupedImagingVariantGraphQLField,
@@ -313,6 +315,7 @@ from .custom_typing_fields import (
     OffsetPGraphQLField,
     OffsetQGraphQLField,
     OpportunityGraphQLField,
+    OrGroupConstraintsGraphQLField,
     ParallaxGraphQLField,
     PartnerLinkGraphQLField,
     PartnerSplitGraphQLField,
@@ -809,6 +812,58 @@ class AltairFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "AltairFields":
+        self._alias = alias
+        return self
+
+
+class AndGroupConstraintsFields(GraphQLField):
+    """The constraints of an AND group, which requires all of its elements.
+    Inactive elements are left out (see `GroupProgress`)."""
+
+    type_: "AndGroupConstraintsGraphQLField" = AndGroupConstraintsGraphQLField("type")
+    "Which kind of constraints these are."
+    ordered: "AndGroupConstraintsGraphQLField" = AndGroupConstraintsGraphQLField(
+        "ordered"
+    )
+    "Whether the elements must be completed in order."
+
+    @classmethod
+    def minimum_interval(cls) -> "TimeSpanFields":
+        """The least time between one element's completion and the start of the
+        next, if any."""
+        return TimeSpanFields("minimumInterval")
+
+    @classmethod
+    def maximum_interval(cls) -> "TimeSpanFields":
+        """The most time between one element's completion and the completion of the
+        next, if any.  Mutually exclusive with `sameNight`."""
+        return TimeSpanFields("maximumInterval")
+
+    strict_intervals: "AndGroupConstraintsGraphQLField" = (
+        AndGroupConstraintsGraphQLField("strictIntervals")
+    )
+    "Whether a violation of `minimumInterval` or `maximumInterval` makes the group\nunschedulable until it is waived.  When false, the default, the violation is\nreported in the group's `GroupProgress.permitted` and the group carries on,\nand the intervals limit only when the next element is preferred, not when it\nis allowed (see `GroupWindow`).  Violations of the group's other constraints\nalways make it unschedulable until waived."
+    same_night: "AndGroupConstraintsGraphQLField" = AndGroupConstraintsGraphQLField(
+        "sameNight"
+    )
+    "If true, all observations in this group must be scheduled on the same night.\nMutually exclusive with `maximumInterval`."
+    minimum_observations_per_night: "AndGroupConstraintsGraphQLField" = (
+        AndGroupConstraintsGraphQLField("minimumObservationsPerNight")
+    )
+    "On any night when at least one of this group's observations completes, at\nleast this many must complete that night.  Nights on which none complete are\nunconstrained.  Null means no minimum.  A per-observation calibration group\n(a science observation with its calibrations) counts as one observation.\nDaytime calibrations are ignored, so it completes with its science\nobservation and any tellurics.  Mutually exclusive with `sameNight`."
+    maximum_observations_per_night: "AndGroupConstraintsGraphQLField" = (
+        AndGroupConstraintsGraphQLField("maximumObservationsPerNight")
+    )
+    "No more than this many of this group's observations may complete on any one\nnight.  Null means no maximum.  Counted as for `minimumObservationsPerNight`.\nMutually exclusive with `sameNight`."
+
+    def fields(
+        self, *subfields: Union[AndGroupConstraintsGraphQLField, "TimeSpanFields"]
+    ) -> "AndGroupConstraintsFields":
+        """Subfields should come from the AndGroupConstraintsFields class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "AndGroupConstraintsFields":
         self._alias = alias
         return self
 
@@ -1613,7 +1668,8 @@ class CalculatedGroupProgressFields(GraphQLField):
     running out, or no longer being preferred.  Until then `calculationState` is
     `PENDING` (or `RETRY`, after a failed calculation), and `value` is the progress
     last calculated, which may be out of date.  It is `READY` once the progress
-    reflects everything recorded."""
+    reflects everything recorded.  As for the standing, each recalculation is
+    reported by `groupCalculationUpdate`."""
 
     calculation_state: "CalculatedGroupProgressGraphQLField" = (
         CalculatedGroupProgressGraphQLField("calculationState")
@@ -1647,7 +1703,12 @@ class CalculatedGroupStandingFields(GraphQLField):
     running out.  Until then `calculationState` is `PENDING` (or `RETRY`, after a
     failed calculation), and `value` is the standing last calculated, which may be
     out of date in either direction.  It is `READY` once the standing reflects
-    everything recorded."""
+    everything recorded.
+
+    Each time the standing is recalculated, or a retry is scheduled, the group,
+    and every other group in its top-level group's tree, is reported by the
+    `groupCalculationUpdate` subscription, even when the value didn't change,
+    since `calculationState` did."""
 
     calculation_state: "CalculatedGroupStandingGraphQLField" = (
         CalculatedGroupStandingGraphQLField("calculationState")
@@ -9410,32 +9471,13 @@ class GroupFields(GraphQLField):
     "Optionally, a name"
     description: "GroupGraphQLField" = GroupGraphQLField("description")
     "Optionally, a description."
-    minimum_required: "GroupGraphQLField" = GroupGraphQLField("minimumRequired")
-    "How many do we need to complete? If this is null then it means we have to complete them all"
-    ordered: "GroupGraphQLField" = GroupGraphQLField("ordered")
-    "Do they need to be completed in order?"
 
     @classmethod
-    def minimum_interval(cls) -> "TimeSpanFields":
-        """Is there a minimum required and/or maximum allowed timespan between observations?"""
-        return TimeSpanFields("minimumInterval")
-
-    @classmethod
-    def maximum_interval(cls) -> "TimeSpanFields":
-        return TimeSpanFields("maximumInterval")
-
-    strict_intervals: "GroupGraphQLField" = GroupGraphQLField("strictIntervals")
-    "Whether a violation of `minimumInterval` or `maximumInterval` makes the group\nunschedulable until it is waived.  When false, the default, the violation is\nreported in the group's `GroupProgress.permitted` and the group carries on,\nand the intervals limit only when the next element is preferred, not when it\nis allowed (see `GroupWindow`).  Violations of the group's other constraints\nalways make it unschedulable until waived."
-    same_night: "GroupGraphQLField" = GroupGraphQLField("sameNight")
-    "If true, all observations in this group must be scheduled on the same night.\nMutually exclusive with `maximumInterval`.\nOnly valid for AND groups."
-    minimum_observations_per_night: "GroupGraphQLField" = GroupGraphQLField(
-        "minimumObservationsPerNight"
-    )
-    "On any night when at least one of this group's observations completes, at\nleast this many must complete that night.  Nights on which none complete are\nunconstrained.  Null means no minimum.  Every completion counts, including an\nOR group's extras, through the night the group completes; later ones don't.\nA per-observation calibration group (a science observation with its\ncalibrations) counts as one observation.  Daytime calibrations are ignored,\nso it completes with its science observation and any tellurics.  Mutually\nexclusive with `sameNight`."
-    maximum_observations_per_night: "GroupGraphQLField" = GroupGraphQLField(
-        "maximumObservationsPerNight"
-    )
-    "No more than this many of this group's observations may complete on any one\nnight.  Null means no maximum.  Counted as for `minimumObservationsPerNight`.\nMutually exclusive with `sameNight`."
+    def constraints(cls) -> "GroupConstraintsInterface":
+        """What the group requires of its elements: all of them, possibly with
+        constraints on their timing, in an AND group (`AndGroupConstraints`), or
+        some number of them in an OR group (`OrGroupConstraints`)."""
+        return GroupConstraintsInterface("constraints")
 
     @classmethod
     def elements(cls, include_deleted: bool) -> "GroupElementFields":
@@ -9471,7 +9513,7 @@ class GroupFields(GraphQLField):
 
     @classmethod
     def time_estimate_banded(cls) -> "CalculatedBandedTimeFields":
-        """Prepared time by band ignoring `minimumRequired`, for observations that can be
+        """Prepared time by band ignoring OR groups' `minimumRequired`, for observations that can be
         calculated.  In order for an observation to have an estimate, it must be
         fully defined such that a sequence can be generated for it.  All defined
         observations in every band present in the group are included."""
@@ -9523,9 +9565,9 @@ class GroupFields(GraphQLField):
             "CalculatedGroupProgressFields",
             "CalculatedGroupStandingFields",
             "GroupConstraintWaiverFields",
+            "GroupConstraintsInterface",
             "GroupElementFields",
             "ProgramFields",
-            "TimeSpanFields",
         ],
     ) -> "GroupFields":
         """Subfields should come from the GroupFields class"""
@@ -9588,7 +9630,11 @@ class GroupConstraintWaiverFields(GraphQLField):
     judged data taken at the wrong time usable.  A waived violation no longer
     counts against the group, while the constraint itself stays as written, so
     that any other violation is still caught.  A waiver is granted only for a
-    violation that has happened.  A revoked waiver is kept, but no longer applies."""
+    violation that has happened.  A revoked waiver is kept, but no longer applies.
+
+    A waiver outlives edits of the group's constraints, a change to an OR group
+    included: it stays active, applying whenever its violation is found again,
+    until it is revoked."""
 
     id: "GroupConstraintWaiverGraphQLField" = GroupConstraintWaiverGraphQLField("id")
     group_id: "GroupConstraintWaiverGraphQLField" = GroupConstraintWaiverGraphQLField(
@@ -9625,6 +9671,32 @@ class GroupConstraintWaiverFields(GraphQLField):
 
     def alias(self, alias: str) -> "GroupConstraintWaiverFields":
         self._alias = alias
+        return self
+
+
+class GroupConstraintsInterface(GraphQLField):
+    """What a group requires of its elements.  An AND group (`AndGroupConstraints`)
+    requires all of them and may constrain their timing.  An OR group
+    (`OrGroupConstraints`) requires `minimumRequired` of them and nothing more."""
+
+    type_: "GroupConstraintsGraphQLField" = GroupConstraintsGraphQLField("type")
+    "Which kind of constraints these are."
+
+    def fields(
+        self, *subfields: GroupConstraintsGraphQLField
+    ) -> "GroupConstraintsInterface":
+        """Subfields should come from the GroupConstraintsInterface class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "GroupConstraintsInterface":
+        self._alias = alias
+        return self
+
+    def on(
+        self, type_name: str, *subfields: GraphQLField
+    ) -> "GroupConstraintsInterface":
+        self._inline_fragments[type_name] = subfields
         return self
 
 
@@ -9697,20 +9769,19 @@ class GroupProgressFields(GraphQLField):
     scheduler back into a group without a QA decision.  The calibrations in a
     per-observation calibration group go with their science observation: they are
     left out when it is, and rejected when it is.  A subgroup with only rejected
-    elements is itself rejected.  A group with no `minimumRequired` requires all of
-    its elements, rejected ones included, so it is `UNSCHEDULABLE` until a minimum
-    is set.  With a minimum, rejected elements are left out, and a replacement (a
-    new observation) may take a rejected one's place.  A rejection can still break
-    the group's time constraints (its intervals, same night, or observations per
-    night), or the order of an ordered group whose later elements are already
-    complete, since the completions left are checked without it, and a replacement
-    observed later can't undo that."""
+    elements is itself rejected.  An AND group requires all of its elements,
+    rejected ones included, so a rejection makes it `UNSCHEDULABLE`.  It can also
+    break the group's time constraints (its intervals, same night, or observations
+    per night), or the order of an ordered group whose later elements are already
+    complete, since the completions left are checked without it.  An OR group
+    leaves rejected elements out, and a replacement (a new observation) may take a
+    rejected one's place."""
 
     status: "GroupProgressGraphQLField" = GroupProgressGraphQLField("status")
     completed: "GroupProgressGraphQLField" = GroupProgressGraphQLField("completed")
-    "The number of the group's complete elements that count toward it, a subgroup\ncounting as one element.  An ordered group's elements after the first\n`required` don't count, nor do an unordered group's completions after it is\ncomplete.  Always zero while empty or pending, and fewer than `required` while\nongoing, except in a group with a minimum observations per night whose night\nin progress is short of it and may still take an extra observation."
+    "The number of the group's complete elements that count toward it, a subgroup\ncounting as one element.  An OR group's completions after it is complete\ndon't count.  Always zero while empty or pending, and fewer than `required`\nwhile ongoing."
     required: "GroupProgressGraphQLField" = GroupProgressGraphQLField("required")
-    "The number of elements the group requires: its `minimumRequired`, or, when\nthat is unset, every element that isn't left out (see `GroupStatus.EMPTY`),\nrejected ones included.  Zero only when empty."
+    "The number of elements the group requires: an OR group's `minimumRequired`,\nor, for an AND group, every element that isn't left out (see\n`GroupStatus.EMPTY`), rejected ones included.  Zero only when empty."
 
     @classmethod
     def next_window(cls) -> "GroupWindowFields":
@@ -9737,7 +9808,7 @@ class GroupProgressFields(GraphQLField):
         """The violations of the group's constraints that its own settings permit, so
         that they don't make it unschedulable and need no waiver: for now, the
         `MINIMUM_INTERVAL` and `MAXIMUM_INTERVAL` violations of a group whose
-        intervals aren't strict (see `Group.strictIntervals`).  A violation that a
+        intervals aren't strict (see `AndGroupConstraints.strictIntervals`).  A violation that a
         waiver accepts is listed by its waiver in `waived` instead.  An ongoing,
         complete or unschedulable group may have them."""
         return GroupConstraintViolationFields("permitted")
@@ -9825,8 +9896,8 @@ class GroupWindowFields(GraphQLField):
     The window distinguishes a preferred interval from an allowed one.  `allowed`
     is when the element may be observed without making the group unschedulable.
     `preferred` is `allowed` trimmed to fit the group's `minimumInterval` and
-    `maximumInterval`, and so always lies within it.  When `strictIntervals` is
-    true, the intervals limit `allowed` too, and the two are the same.  Otherwise
+    `maximumInterval` (see `AndGroupConstraints`), and so always lies within it.
+    When `strictIntervals` is true, the intervals limit `allowed` too, and the two are the same.  Otherwise
     `allowed` ignores them.  A waiver that accepts an interval's violation lifts
     that interval from `allowed` alone, as if it weren't strict.
 
@@ -11769,7 +11840,8 @@ class ObservationFields(GraphQLField):
         """Whether the groups around the observation still want it: its group's
         standing, or viable outside any group.  Independent of the workflow state.
         Calculated in the background, like the group's: see
-        `CalculatedGroupStanding`."""
+        `CalculatedGroupStanding`.  Its recalculation is reported by its group's
+        `groupCalculationUpdate` event, not by `observationEdit`."""
         return CalculatedGroupStandingFields("groupStanding")
 
     @classmethod
@@ -12304,6 +12376,29 @@ class OpportunityFields(GraphQLField):
         return self
 
 
+class OrGroupConstraintsFields(GraphQLField):
+    """The constraints of an OR group, which requires some number of its elements
+    and has no other constraints."""
+
+    type_: "OrGroupConstraintsGraphQLField" = OrGroupConstraintsGraphQLField("type")
+    "Which kind of constraints these are."
+    minimum_required: "OrGroupConstraintsGraphQLField" = OrGroupConstraintsGraphQLField(
+        "minimumRequired"
+    )
+    "How many of the group's elements must be completed.  It never exceeds the\nnumber of elements, unless the group is empty: it is lowered automatically\nwhenever elements join or leave a group that then has fewer."
+
+    def fields(
+        self, *subfields: OrGroupConstraintsGraphQLField
+    ) -> "OrGroupConstraintsFields":
+        """Subfields should come from the OrGroupConstraintsFields class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "OrGroupConstraintsFields":
+        self._alias = alias
+        return self
+
+
 class ParallaxFields(GraphQLField):
     microarcseconds: "ParallaxGraphQLField" = ParallaxGraphQLField("microarcseconds")
     "Parallax in microarcseconds"
@@ -12594,7 +12689,7 @@ class ProgramFields(GraphQLField):
 
     @classmethod
     def time_estimate_banded(cls) -> "CalculatedBandedTimeFields":
-        """Prepared time by band ignoring `minimumRequired` in groups, for observations
+        """Prepared time by band ignoring OR groups' `minimumRequired`, for observations
         that can be calculated.  In order for an observation to have an estimate, it
         must be fully defined such that a sequence can be generated for it.  All
         defined observations in every band present in the program are included."""

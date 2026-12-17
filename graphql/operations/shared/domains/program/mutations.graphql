@@ -74,16 +74,8 @@ mutation restoreProgramById($programId: ProgramId!) {
         group {
           id
           name
-          minimumRequired
-          ordered
           parentId
           parentIndex
-          minimumInterval {
-            seconds
-          }
-          maximumInterval {
-            seconds
-          }
           system
         }
       }
@@ -112,16 +104,8 @@ mutation deleteProgramById($programId: ProgramId!) {
         group {
           id
           name
-          minimumRequired
-          ordered
           parentId
           parentIndex
-          minimumInterval {
-            seconds
-          }
-          maximumInterval {
-            seconds
-          }
           system
         }
       }

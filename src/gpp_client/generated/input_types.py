@@ -93,6 +93,7 @@ from .enums import (
     GnirsPrism,
     GnirsReadMode,
     GnirsWellDepth,
+    GroupConstraintsType,
     GroupConstraintViolationCode,
     GroupStandingStatus,
     GuideProbe,
@@ -2688,6 +2689,16 @@ class GroupEditInput(BaseModel):
     "Program ID"
 
 
+class GroupCalculationUpdateInput(BaseModel):
+    """Input to the `groupCalculationUpdate` subscription.  Specify a program id
+    and/or a group id to limit events to that program and/or group."""
+
+    program_id: Optional[Any] = Field(alias=str("programId"), default=None)
+    "If set, only events for groups in this program are sent."
+    group_id: Optional[Any] = Field(alias=str("groupId"), default=None)
+    "If set, only events for this group are sent."
+
+
 class ConfigurationRequestEditInput(BaseModel):
     program_id: Optional[Any] = Field(alias=str("programId"), default=None)
     "Program ID"
@@ -3780,27 +3791,35 @@ class GroupElementInput(BaseModel):
     observation_id: Optional[Any] = Field(alias=str("observationId"), default=None)
 
 
-class GroupPropertiesInput(BaseModel):
-    name: Optional[Any] = None
-    "Group name (optional)."
-    description: Optional[Any] = None
-    "Group description (optional)."
-    minimum_required: Optional[Any] = Field(alias=str("minimumRequired"), default=None)
-    "Minimum number of elements to be observed. If unspecified then all elements\nwill be observed. If specified it must be at least 1. For a non-empty group it\nmay not exceed the number of elements the group already has; an empty group\naccepts any positive value. It is lowered automatically if elements are later\nremoved, but is left alone once the group is empty."
+class GroupConstraintsInput(BaseModel):
+    """What a group requires of its elements, as `GroupConstraints` describes.
+    Exactly one of the fields must be given."""
+
+    and_: Optional["AndGroupConstraintsInput"] = Field(alias=str("and"), default=None)
+    "An AND group, which requires all of its elements."
+    or_: Optional["OrGroupConstraintsInput"] = Field(alias=str("or"), default=None)
+    "An OR group, which requires some number of its elements."
+
+
+class AndGroupConstraintsInput(BaseModel):
+    """An AND group's constraints, as in `AndGroupConstraints`.  A field left out is
+    unchanged when editing an AND group, and otherwise takes its default: false,
+    or null (no constraint)."""
+
     ordered: Optional[bool] = None
-    "If true, elements will be observed in order. Defaults to false if left unspecified."
+    "If true, elements will be observed in order."
     minimum_interval: Optional["TimeSpanInput"] = Field(
         alias=str("minimumInterval"), default=None
     )
-    "If specified, elements will be separated by at least `minimumInterval`."
+    "If specified, elements will be separated by at least `minimumInterval`.  It\nmay not exceed `maximumInterval`."
     maximum_interval: Optional["TimeSpanInput"] = Field(
         alias=str("maximumInterval"), default=None
     )
-    "If specified, elements will be separated by at most `maximumInterval`."
+    "If specified, elements will be separated by at most `maximumInterval`.\nMutually exclusive with `sameNight`."
     strict_intervals: Optional[bool] = Field(alias=str("strictIntervals"), default=None)
-    "If true, a violation of the minimum or maximum interval makes the group\nunschedulable until it is waived.  If false, the violation is permitted and\nthe group carries on.  Defaults to false if left unspecified.  A change\napplies to the violations that have already happened: turning it on makes\nevery permitted interval violation that isn't waived count against the\ngroup, and turning it off permits them."
+    "If true, a violation of the minimum or maximum interval makes the group\nunschedulable until it is waived.  If false, the violation is permitted and\nthe group carries on.  A change applies to the violations that have already\nhappened: turning it on makes every permitted interval violation that isn't\nwaived count against the group, and turning it off permits them."
     same_night: Optional[bool] = Field(alias=str("sameNight"), default=None)
-    "If true, all observations in this group must be scheduled on the same night.\nMutually exclusive with `maximumInterval`.\nOnly valid for AND groups."
+    "If true, all observations in this group must be scheduled on the same night.\nMutually exclusive with `maximumInterval` and the per-night limits."
     minimum_observations_per_night: Optional[Any] = Field(
         alias=str("minimumObservationsPerNight"), default=None
     )
@@ -3809,6 +3828,22 @@ class GroupPropertiesInput(BaseModel):
         alias=str("maximumObservationsPerNight"), default=None
     )
     "No more than this many of the group's observations may complete on any one\nnight.  Null means no maximum.  May not be less than\n`minimumObservationsPerNight`.  Mutually exclusive with `sameNight`."
+
+
+class OrGroupConstraintsInput(BaseModel):
+    """An OR group's constraints, as in `OrGroupConstraints`."""
+
+    minimum_required: Any = Field(alias=str("minimumRequired"))
+    "How many of the group's elements must be observed.  For a non-empty group it\nmay not exceed the number of elements the group already has; an empty group\naccepts any value, which is lowered to the number of its first elements when\nthey are added.  It is lowered automatically if elements are later removed,\nbut is left alone once the group is empty."
+
+
+class GroupPropertiesInput(BaseModel):
+    name: Optional[Any] = None
+    "Group name (optional)."
+    description: Optional[Any] = None
+    "Group description (optional)."
+    constraints: Optional["GroupConstraintsInput"] = None
+    "What the group requires of its elements: `and` for an AND group, `or` for\nan OR group.  When creating a group, it is an AND group with the default\nsettings unless this says otherwise.  When editing, the fields given change\nas usual if the group is already of that type; otherwise the group becomes\nthat type, dropping its old type's settings and starting from the new\ntype's defaults plus the fields given.  It cannot be set to null."
     parent_group: Optional[Any] = Field(alias=str("parentGroup"), default=None)
     "Parent group (optional). If specified then parent index must also be specified."
     parent_group_index: Optional[Any] = Field(
@@ -4869,13 +4904,44 @@ class WhereGroup(BaseModel):
     has_active_waiver: Optional["WhereBoolean"] = Field(
         alias=str("hasActiveWaiver"), default=None
     )
-    "Matches whether the group has an active (unrevoked) waiver."
+    "Matches whether the group has an active (unrevoked) waiver, whether or not\nits violation is found now: an OR group keeps the waivers it had as an AND\ngroup."
     system: Optional["WhereBoolean"] = None
     "Matches whether the group is managed by the system."
-    minimum_required: Optional["WhereOptionOrderNonNegShort"] = Field(
-        alias=str("minimumRequired"), default=None
+    constraints: Optional["WhereGroupConstraints"] = None
+    "Matches the group's constraints (`Group.constraints`)."
+
+
+class WhereGroupConstraints(BaseModel):
+    """Matches a group's constraints (`GroupConstraints`).  `and` matches only AND
+    groups and `or` only OR groups, so giving both matches nothing."""
+
+    type_: Optional["WhereEqGroupConstraintsType"] = Field(
+        alias=str("type"), default=None
     )
-    "Matches how many of the group's elements must be observed.  Null means all\nof them, so `IS_NULL: true` matches groups that require every element."
+    "Matches the type of the constraints."
+    and_: Optional["WhereAndGroupConstraints"] = Field(alias=str("and"), default=None)
+    "Matches an AND group whose constraints match."
+    or_: Optional["WhereOrGroupConstraints"] = Field(alias=str("or"), default=None)
+    "Matches an OR group whose constraints match."
+
+
+class WhereEqGroupConstraintsType(BaseModel):
+    """Filters on equality (or not) of a group's constraints type and the supplied
+    criteria.  All supplied criteria must match, but usually only one is selected."""
+
+    eq: Optional[GroupConstraintsType] = Field(alias=str("EQ"), default=None)
+    "Matches if the type is exactly the supplied value."
+    neq: Optional[GroupConstraintsType] = Field(alias=str("NEQ"), default=None)
+    "Matches if the type is not the supplied value."
+    in_: Optional[list[GroupConstraintsType]] = Field(alias=str("IN"), default=None)
+    "Matches if the type is any of the supplied options."
+    nin: Optional[list[GroupConstraintsType]] = Field(alias=str("NIN"), default=None)
+    "Matches if the type is none of the supplied values."
+
+
+class WhereAndGroupConstraints(BaseModel):
+    """Matches an AND group's constraints (`AndGroupConstraints`)."""
+
     ordered: Optional["WhereBoolean"] = None
     "Matches whether the group's elements must be observed in order."
     minimum_interval: Optional["WhereOptionOrderTimeSpan"] = Field(
@@ -4900,6 +4966,15 @@ class WhereGroup(BaseModel):
         alias=str("maximumObservationsPerNight"), default=None
     )
     "Matches the group's maximum number of observations per night, if any."
+
+
+class WhereOrGroupConstraints(BaseModel):
+    """Matches an OR group's constraints (`OrGroupConstraints`)."""
+
+    minimum_required: Optional["WhereOrderPosShort"] = Field(
+        alias=str("minimumRequired"), default=None
+    )
+    "Matches how many of the group's elements must be observed."
 
 
 class WhereGroupConstraintWaiver(BaseModel):
@@ -5467,12 +5542,10 @@ class WhereOptionOrderTimestamp(BaseModel):
     "Matches if the timestamp is ordered before or equal (<=) the supplied value."
 
 
-class WhereOptionOrderNonNegShort(BaseModel):
-    """Filters on equality or order comparisons of an optional count property.  All
-    supplied criteria must match, but usually only one is selected."""
+class WhereOrderPosShort(BaseModel):
+    """Filters on equality or order comparisons of a count property.  All supplied
+    criteria must match, but usually only one is selected."""
 
-    is_null: Optional[bool] = Field(alias=str("IS_NULL"), default=None)
-    "When `true`, matches if the count is not defined.  When `false` matches if\nthe count is defined."
     eq: Optional[Any] = Field(alias=str("EQ"), default=None)
     "Matches if the count is exactly the supplied value."
     neq: Optional[Any] = Field(alias=str("NEQ"), default=None)
@@ -6825,6 +6898,8 @@ GmosNorthImagingFilterInput.model_rebuild()
 GroupConstraintViolationInput.model_rebuild()
 WaiveGroupConstraintInput.model_rebuild()
 WhereCalculatedGroupStanding.model_rebuild()
+GroupConstraintsInput.model_rebuild()
+AndGroupConstraintsInput.model_rebuild()
 GroupPropertiesInput.model_rebuild()
 CreateGroupInput.model_rebuild()
 ScorpioLongSlitInput.model_rebuild()
@@ -6849,6 +6924,9 @@ WhereConfigurationRequest.model_rebuild()
 WhereCone.model_rebuild()
 WhereObservationReference.model_rebuild()
 WhereGroup.model_rebuild()
+WhereGroupConstraints.model_rebuild()
+WhereAndGroupConstraints.model_rebuild()
+WhereOrGroupConstraints.model_rebuild()
 WhereGroupConstraintWaiver.model_rebuild()
 WhereGroupConstraintViolation.model_rebuild()
 WhereGroupElementId.model_rebuild()

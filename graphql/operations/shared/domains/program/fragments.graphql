@@ -54,16 +54,8 @@ fragment ProgramGroupElements on Program {
     group {
       id
       name
-      minimumRequired
-      ordered
       parentId
       parentIndex
-      minimumInterval {
-        seconds
-      }
-      maximumInterval {
-        seconds
-      }
       system
     }
   }

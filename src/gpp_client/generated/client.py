@@ -12987,16 +12987,8 @@ class GraphQLClient(AsyncBaseClient):
                 group {
                   id
                   name
-                  minimumRequired
-                  ordered
                   parentId
                   parentIndex
-                  minimumInterval {
-                    seconds
-                  }
-                  maximumInterval {
-                    seconds
-                  }
                   system
                 }
               }
@@ -13089,16 +13081,8 @@ class GraphQLClient(AsyncBaseClient):
                 group {
                   id
                   name
-                  minimumRequired
-                  ordered
                   parentId
                   parentIndex
-                  minimumInterval {
-                    seconds
-                  }
-                  maximumInterval {
-                    seconds
-                  }
                   system
                 }
               }
@@ -13192,16 +13176,8 @@ class GraphQLClient(AsyncBaseClient):
                 group {
                   id
                   name
-                  minimumRequired
-                  ordered
                   parentId
                   parentIndex
-                  minimumInterval {
-                    seconds
-                  }
-                  maximumInterval {
-                    seconds
-                  }
                   system
                 }
               }
@@ -13241,16 +13217,8 @@ class GraphQLClient(AsyncBaseClient):
                     group {
                       id
                       name
-                      minimumRequired
-                      ordered
                       parentId
                       parentIndex
-                      minimumInterval {
-                        seconds
-                      }
-                      maximumInterval {
-                        seconds
-                      }
                       system
                     }
                   }
@@ -13334,16 +13302,8 @@ class GraphQLClient(AsyncBaseClient):
                     group {
                       id
                       name
-                      minimumRequired
-                      ordered
                       parentId
                       parentIndex
-                      minimumInterval {
-                        seconds
-                      }
-                      maximumInterval {
-                        seconds
-                      }
                       system
                     }
                   }
@@ -13474,16 +13434,8 @@ class GraphQLClient(AsyncBaseClient):
                 group {
                   id
                   name
-                  minimumRequired
-                  ordered
                   parentId
                   parentIndex
-                  minimumInterval {
-                    seconds
-                  }
-                  maximumInterval {
-                    seconds
-                  }
                   system
                 }
               }
@@ -13566,16 +13518,8 @@ class GraphQLClient(AsyncBaseClient):
                 group {
                   id
                   name
-                  minimumRequired
-                  ordered
                   parentId
                   parentIndex
-                  minimumInterval {
-                    seconds
-                  }
-                  maximumInterval {
-                    seconds
-                  }
                   system
                 }
               }
@@ -13661,16 +13605,8 @@ class GraphQLClient(AsyncBaseClient):
                 group {
                   id
                   name
-                  minimumRequired
-                  ordered
                   parentId
                   parentIndex
-                  minimumInterval {
-                    seconds
-                  }
-                  maximumInterval {
-                    seconds
-                  }
                   system
                 }
               }
@@ -13769,16 +13705,8 @@ class GraphQLClient(AsyncBaseClient):
                 group {
                   id
                   name
-                  minimumRequired
-                  ordered
                   parentId
                   parentIndex
-                  minimumInterval {
-                    seconds
-                  }
-                  maximumInterval {
-                    seconds
-                  }
                   system
                 }
               }
@@ -13886,16 +13814,8 @@ class GraphQLClient(AsyncBaseClient):
                     group {
                       id
                       name
-                      minimumRequired
-                      ordered
                       parentId
                       parentIndex
-                      minimumInterval {
-                        seconds
-                      }
-                      maximumInterval {
-                        seconds
-                      }
                       system
                       progress {
                         calculationState
@@ -13931,7 +13851,6 @@ class GraphQLClient(AsyncBaseClient):
                           }
                         }
                       }
-                      sameNight
                     }
                     observation {
                       id

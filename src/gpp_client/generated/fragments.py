@@ -3006,25 +3006,9 @@ class ProgramGroupElementsAllGroupElementsObservation(BaseModel):
 class ProgramGroupElementsAllGroupElementsGroup(BaseModel):
     id: Any
     name: Optional[Any]
-    minimum_required: Optional[Any] = Field(alias="minimumRequired")
-    ordered: bool
     parent_id: Optional[Any] = Field(alias="parentId")
     parent_index: Any = Field(alias="parentIndex")
-    minimum_interval: Optional[
-        "ProgramGroupElementsAllGroupElementsGroupMinimumInterval"
-    ] = Field(alias="minimumInterval")
-    maximum_interval: Optional[
-        "ProgramGroupElementsAllGroupElementsGroupMaximumInterval"
-    ] = Field(alias="maximumInterval")
     system: bool
-
-
-class ProgramGroupElementsAllGroupElementsGroupMinimumInterval(BaseModel):
-    seconds: Any
-
-
-class ProgramGroupElementsAllGroupElementsGroupMaximumInterval(BaseModel):
-    seconds: Any
 
 
 class SchedulerGroupProgressViolationDetails(BaseModel):
