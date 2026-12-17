@@ -3724,8 +3724,8 @@ class GoaPropertiesInput(BaseModel):
 class GroupConstraintViolationInput(BaseModel):
     """A violation of a group's constraints to waive, identified as
     `GroupConstraintViolation` identifies it: its kind and where in the group it
-    happened.  `element` is required for `ORDER`, `MINIMUM_INTERVAL` and
-    `MAXIMUM_INTERVAL`, and `night` for `SAME_NIGHT`,
+    happened.  `element` is required for `ORDER`, `MINIMUM_INTERVAL`,
+    `MAXIMUM_INTERVAL` and `REJECTED_ELEMENT`, and `night` for `SAME_NIGHT`,
     `OBSERVATIONS_PER_NIGHT_MINIMUM` and `OBSERVATIONS_PER_NIGHT_MAXIMUM`.  Other
     kinds can't be waived."""
 
