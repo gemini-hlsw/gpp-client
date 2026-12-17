@@ -823,6 +823,12 @@ class GroupEditGraphQLField(GraphQLField):
         return self
 
 
+class GroupCalculationUpdateGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "GroupCalculationUpdateGraphQLField":
+        self._alias = alias
+        return self
+
+
 class TelescopeConfigGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "TelescopeConfigGraphQLField":
         self._alias = alias
@@ -1647,6 +1653,24 @@ class GmosSouthImagingGraphQLField(GraphQLField):
 
 class GoaPropertiesGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "GoaPropertiesGraphQLField":
+        self._alias = alias
+        return self
+
+
+class GroupConstraintsGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "GroupConstraintsGraphQLField":
+        self._alias = alias
+        return self
+
+
+class AndGroupConstraintsGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "AndGroupConstraintsGraphQLField":
+        self._alias = alias
+        return self
+
+
+class OrGroupConstraintsGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "OrGroupConstraintsGraphQLField":
         self._alias = alias
         return self
 

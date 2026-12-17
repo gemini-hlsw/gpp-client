@@ -937,6 +937,11 @@ class GmosBinning(str, Enum):
     FOUR = "FOUR"
 
 
+class GroupConstraintsType(str, Enum):
+    AND = "AND"
+    OR = "OR"
+
+
 class GroupStatus(str, Enum):
     EMPTY = "EMPTY"
     PENDING = "PENDING"

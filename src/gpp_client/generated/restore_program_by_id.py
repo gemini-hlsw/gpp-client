@@ -37,33 +37,12 @@ class RestoreProgramByIdUpdateProgramsProgramsAllGroupElementsObservation(BaseMo
 class RestoreProgramByIdUpdateProgramsProgramsAllGroupElementsGroup(BaseModel):
     id: Any
     name: Optional[Any]
-    minimum_required: Optional[Any] = Field(alias="minimumRequired")
-    ordered: bool
     parent_id: Optional[Any] = Field(alias="parentId")
     parent_index: Any = Field(alias="parentIndex")
-    minimum_interval: Optional[
-        "RestoreProgramByIdUpdateProgramsProgramsAllGroupElementsGroupMinimumInterval"
-    ] = Field(alias="minimumInterval")
-    maximum_interval: Optional[
-        "RestoreProgramByIdUpdateProgramsProgramsAllGroupElementsGroupMaximumInterval"
-    ] = Field(alias="maximumInterval")
     system: bool
-
-
-class RestoreProgramByIdUpdateProgramsProgramsAllGroupElementsGroupMinimumInterval(
-    BaseModel
-):
-    seconds: Any
-
-
-class RestoreProgramByIdUpdateProgramsProgramsAllGroupElementsGroupMaximumInterval(
-    BaseModel
-):
-    seconds: Any
 
 
 RestoreProgramById.model_rebuild()
 RestoreProgramByIdUpdatePrograms.model_rebuild()
 RestoreProgramByIdUpdateProgramsPrograms.model_rebuild()
 RestoreProgramByIdUpdateProgramsProgramsAllGroupElements.model_rebuild()
-RestoreProgramByIdUpdateProgramsProgramsAllGroupElementsGroup.model_rebuild()

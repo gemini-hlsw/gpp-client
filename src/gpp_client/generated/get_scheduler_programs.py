@@ -118,33 +118,12 @@ class GetSchedulerProgramsProgramsMatchesAllGroupElements(BaseModel):
 class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroup(BaseModel):
     id: Any
     name: Optional[Any]
-    minimum_required: Optional[Any] = Field(alias="minimumRequired")
-    ordered: bool
     parent_id: Optional[Any] = Field(alias="parentId")
     parent_index: Any = Field(alias="parentIndex")
-    minimum_interval: Optional[
-        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupMinimumInterval"
-    ] = Field(alias="minimumInterval")
-    maximum_interval: Optional[
-        "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupMaximumInterval"
-    ] = Field(alias="maximumInterval")
     system: bool
     progress: Optional[
         "GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgress"
     ]
-    same_night: bool = Field(alias="sameNight")
-
-
-class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupMinimumInterval(
-    BaseModel
-):
-    seconds: Any
-
-
-class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupMaximumInterval(
-    BaseModel
-):
-    seconds: Any
 
 
 class GetSchedulerProgramsProgramsMatchesAllGroupElementsGroupProgress(BaseModel):

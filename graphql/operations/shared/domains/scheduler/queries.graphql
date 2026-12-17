@@ -53,16 +53,8 @@ query GetSchedulerPrograms(
         group {
           id
           name
-          minimumRequired
-          ordered
           parentId
           parentIndex
-          minimumInterval {
-            seconds
-          }
-          maximumInterval {
-            seconds
-          }
           system
           progress {
             calculationState
@@ -98,7 +90,6 @@ query GetSchedulerPrograms(
                 }
             }
           }
-          sameNight
         }
         observation {
           id

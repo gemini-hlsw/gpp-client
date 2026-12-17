@@ -37,33 +37,12 @@ class DeleteProgramByIdUpdateProgramsProgramsAllGroupElementsObservation(BaseMod
 class DeleteProgramByIdUpdateProgramsProgramsAllGroupElementsGroup(BaseModel):
     id: Any
     name: Optional[Any]
-    minimum_required: Optional[Any] = Field(alias="minimumRequired")
-    ordered: bool
     parent_id: Optional[Any] = Field(alias="parentId")
     parent_index: Any = Field(alias="parentIndex")
-    minimum_interval: Optional[
-        "DeleteProgramByIdUpdateProgramsProgramsAllGroupElementsGroupMinimumInterval"
-    ] = Field(alias="minimumInterval")
-    maximum_interval: Optional[
-        "DeleteProgramByIdUpdateProgramsProgramsAllGroupElementsGroupMaximumInterval"
-    ] = Field(alias="maximumInterval")
     system: bool
-
-
-class DeleteProgramByIdUpdateProgramsProgramsAllGroupElementsGroupMinimumInterval(
-    BaseModel
-):
-    seconds: Any
-
-
-class DeleteProgramByIdUpdateProgramsProgramsAllGroupElementsGroupMaximumInterval(
-    BaseModel
-):
-    seconds: Any
 
 
 DeleteProgramById.model_rebuild()
 DeleteProgramByIdUpdatePrograms.model_rebuild()
 DeleteProgramByIdUpdateProgramsPrograms.model_rebuild()
 DeleteProgramByIdUpdateProgramsProgramsAllGroupElements.model_rebuild()
-DeleteProgramByIdUpdateProgramsProgramsAllGroupElementsGroup.model_rebuild()
