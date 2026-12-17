@@ -995,8 +995,10 @@ class Mutation:
         against the group.  The violation must have happened: it must be one the
         group's progress lists among its `violations` or `permitted`.  Waiving a
         permitted violation only acknowledges it, and keeps it accepted should the
-        group's intervals later become strict.  Anyone who may edit the group may
-        waive its violations."""
+        group's intervals later become strict.  Waiving every `REJECTED_ELEMENT` of an
+        AND group whose elements are all rejected leaves it with nothing to observe:
+        it is `EMPTY`, and its parent leaves it out.  Anyone who may edit the group
+        may waive its violations."""
         arguments: dict[str, dict[str, Any]] = {
             "input": {"type": "WaiveGroupConstraintInput!", "value": input}
         }

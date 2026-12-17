@@ -818,7 +818,8 @@ class AltairFields(GraphQLField):
 
 class AndGroupConstraintsFields(GraphQLField):
     """The constraints of an AND group, which requires all of its elements.
-    Inactive elements are left out (see `GroupProgress`)."""
+    Inactive elements are left out, and so are rejected ones once their rejection
+    is waived (see `GroupProgress`)."""
 
     type_: "AndGroupConstraintsGraphQLField" = AndGroupConstraintsGraphQLField("type")
     "Which kind of constraints these are."
@@ -9593,7 +9594,7 @@ class GroupConstraintViolationFields(GraphQLField):
     def element(cls) -> "GroupElementIdFields":
         """For `ORDER`, the element that completed before an earlier one.  For
         `MINIMUM_INTERVAL` and `MAXIMUM_INTERVAL`, the element whose completion the
-        interval is measured from."""
+        interval is measured from.  For `REJECTED_ELEMENT`, the rejected element."""
         return GroupElementIdFields("element")
 
     @classmethod
@@ -9627,7 +9628,8 @@ class GroupConstraintViolationFields(GraphQLField):
 
 class GroupConstraintWaiverFields(GraphQLField):
     """The acceptance of one violation of a group's constraints, say because the PI
-    judged data taken at the wrong time usable.  A waived violation no longer
+    judged data taken at the wrong time usable, or no longer needs an element
+    rejected for its QA state.  A waived violation no longer
     counts against the group, while the constraint itself stays as written, so
     that any other violation is still caught.  A waiver is granted only for a
     violation that has happened.  A revoked waiver is kept, but no longer applies.
@@ -9769,19 +9771,31 @@ class GroupProgressFields(GraphQLField):
     scheduler back into a group without a QA decision.  The calibrations in a
     per-observation calibration group go with their science observation: they are
     left out when it is, and rejected when it is.  A subgroup with only rejected
-    elements is itself rejected.  An AND group requires all of its elements,
-    rejected ones included, so a rejection makes it `UNSCHEDULABLE`.  It can also
-    break the group's time constraints (its intervals, same night, or observations
-    per night), or the order of an ordered group whose later elements are already
-    complete, since the completions left are checked without it.  An OR group
-    leaves rejected elements out, and a replacement (a new observation) may take a
-    rejected one's place."""
+    elements is itself rejected, unless it is an AND group whose rejections are
+    all waived (see below).
+
+    An AND group requires all of its elements, so each rejected one is a
+    `REJECTED_ELEMENT` violation that makes it `UNSCHEDULABLE` until waived.  A
+    waived rejection is taken out of the group's requirement, and the group carries
+    on with its other elements: add a new one to replace it.
+
+    An AND group whose elements are all rejected can recover in two ways.  While
+    any of its rejections is unwaived, it is `UNSCHEDULABLE`, and its parent sees
+    it as a rejected element, which the parent may waive instead.  Once every
+    rejection is waived, it has nothing left to observe: it is `EMPTY`, listing the
+    waivers in `waived`, and its parent leaves it out.
+
+    A rejection can also break an AND group's time constraints (its intervals,
+    same night, or observations per night), or the order of an ordered group whose
+    later elements are already complete, since the completions left are checked
+    without it.  An OR group leaves rejected elements out, and a
+    replacement (a new observation) may take a rejected one's place."""
 
     status: "GroupProgressGraphQLField" = GroupProgressGraphQLField("status")
     completed: "GroupProgressGraphQLField" = GroupProgressGraphQLField("completed")
     "The number of the group's complete elements that count toward it, a subgroup\ncounting as one element.  An OR group's completions after it is complete\ndon't count.  Always zero while empty or pending, and fewer than `required`\nwhile ongoing."
     required: "GroupProgressGraphQLField" = GroupProgressGraphQLField("required")
-    "The number of elements the group requires: an OR group's `minimumRequired`,\nor, for an AND group, every element that isn't left out (see\n`GroupStatus.EMPTY`), rejected ones included.  Zero only when empty."
+    "The number of elements the group requires: an OR group's `minimumRequired`,\nor, for an AND group, every element that isn't left out (see\n`GroupStatus.EMPTY`), rejected ones included unless their rejection is\nwaived.  Zero only when empty."
 
     @classmethod
     def next_window(cls) -> "GroupWindowFields":
@@ -9800,7 +9814,8 @@ class GroupProgressFields(GraphQLField):
     def waived(cls) -> "GroupConstraintWaiverFields":
         """The waivers that accept violations of the group's constraints which would
         otherwise make it unschedulable.  An ongoing, complete or unschedulable group
-        may have them."""
+        may have them, and so may an empty one: the waivers of its rejected elements,
+        when waiving them all is why nothing is left."""
         return GroupConstraintWaiverFields("waived")
 
     @classmethod
