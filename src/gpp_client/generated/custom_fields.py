@@ -267,7 +267,9 @@ from .custom_typing_fields import (
     ImagingConfigOptionGmosSouthGraphQLField,
     ImagingConfigOptionGnirsGraphQLField,
     ImagingConfigOptionGraphQLField,
+    ImagingPatternGraphQLField,
     ImagingScienceRequirementsGraphQLField,
+    ImagingSegmentGraphQLField,
     ImagingVariantGraphQLField,
     InsertSmartGcalResultGraphQLField,
     InterleavedImagingVariantGraphQLField,
@@ -297,6 +299,7 @@ from .custom_typing_fields import (
     LineFluxSurfaceGraphQLField,
     LinkUserResultGraphQLField,
     MaskDefinitionGraphQLField,
+    MaskNodAndShuffleGraphQLField,
     MaskSlitGraphQLField,
     MonitoringProgramReferenceGraphQLField,
     MosMaskSelectResultGraphQLField,
@@ -6465,10 +6468,12 @@ class GmosNodAndShuffleConfigFields(GraphQLField):
 
     Each value is the explicit one, where set, or else a default.  The defaults are
     those of the preset the observing mode starts with (for long slit, nodding along
-    the slit) and the rest of the observation.
+    the slit for a compact object) and the rest of the observation.
 
-    This is the option of the long slit modes, whose presets have a default for
-    every value."""
+    In MOS the defaults follow the design of the mask: micro shuffle before a mask
+    is attached and for a micro shuffle mask, nod to sky for a band shuffle mask.
+    A mask that was not designed for nod & shuffle, which is an error, has the
+    defaults of an observation without a mask."""
 
     @classmethod
     def telescope_config_a(cls) -> "TelescopeConfigSpecFields":
@@ -6530,8 +6535,10 @@ class GmosNodAndShuffleConfigFields(GraphQLField):
     def time_per_position(cls) -> "TimeSpanFields":
         """Exposure at each nod position of each cycle.  A time and count exposure time
         mode sets the time of a whole step, which is then divided among the cycles
-        and the two positions, so that this is the explicit or default value only
-        when the cycles come to a whole number of it."""
+        and the two positions and rounded to an even number of seconds, since each
+        nod exposes for half of it.  So this is the explicit or default value only
+        when the cycles come to a whole number of it, and a step runs for the
+        closest time to the one set that the rounding allows."""
         return TimeSpanFields("timePerPosition")
 
     @classmethod
@@ -7434,6 +7441,11 @@ class GmosNorthMosFields(GraphQLField):
         return WavelengthFields("initialCentralWavelength")
 
     @classmethod
+    def nod_and_shuffle(cls) -> "GmosNodAndShuffleConfigFields":
+        """The nod & shuffle option, null when the mode does not nod and shuffle."""
+        return GmosNodAndShuffleConfigFields("nodAndShuffle")
+
+    @classmethod
     def acquisition(cls) -> "GmosNorthMosAcquisitionFields":
         """Parameters that override acquisition defaults."""
         return GmosNorthMosAcquisitionFields("acquisition")
@@ -7444,6 +7456,7 @@ class GmosNorthMosFields(GraphQLField):
             GmosNorthMosGraphQLField,
             "ExposureTimeModeFields",
             "GmosCustomMaskFields",
+            "GmosNodAndShuffleConfigFields",
             "GmosNorthMosAcquisitionFields",
             "TelescopeConfigSpecFields",
             "WavelengthDitherFields",
@@ -7924,6 +7937,11 @@ class GmosSouthIfuFields(GraphQLField):
         return WavelengthFields("initialCentralWavelength")
 
     @classmethod
+    def nod_and_shuffle(cls) -> "GmosNodAndShuffleConfigFields":
+        """The nod & shuffle option, null when the mode does not nod and shuffle."""
+        return GmosNodAndShuffleConfigFields("nodAndShuffle")
+
+    @classmethod
     def acquisition(cls) -> "GmosSouthIfuAcquisitionFields":
         """Parameters that override acquisition defaults."""
         return GmosSouthIfuAcquisitionFields("acquisition")
@@ -7934,6 +7952,7 @@ class GmosSouthIfuFields(GraphQLField):
             GmosSouthIfuGraphQLField,
             "ExposureTimeModeFields",
             "GmosIfuAnalysisFields",
+            "GmosNodAndShuffleConfigFields",
             "GmosSouthIfuAcquisitionFields",
             "TelescopeConfigSpecFields",
             "WavelengthDitherFields",
@@ -8438,6 +8457,11 @@ class GmosSouthMosFields(GraphQLField):
         return WavelengthFields("initialCentralWavelength")
 
     @classmethod
+    def nod_and_shuffle(cls) -> "GmosNodAndShuffleConfigFields":
+        """The nod & shuffle option, null when the mode does not nod and shuffle."""
+        return GmosNodAndShuffleConfigFields("nodAndShuffle")
+
+    @classmethod
     def acquisition(cls) -> "GmosSouthMosAcquisitionFields":
         """Parameters that override acquisition defaults."""
         return GmosSouthMosAcquisitionFields("acquisition")
@@ -8448,6 +8472,7 @@ class GmosSouthMosFields(GraphQLField):
             GmosSouthMosGraphQLField,
             "ExposureTimeModeFields",
             "GmosCustomMaskFields",
+            "GmosNodAndShuffleConfigFields",
             "GmosSouthMosAcquisitionFields",
             "TelescopeConfigSpecFields",
             "WavelengthDitherFields",
@@ -8978,7 +9003,7 @@ class GnirsImagingAcquisitionFields(GraphQLField):
     explicit_filter: "GnirsImagingAcquisitionGraphQLField" = (
         GnirsImagingAcquisitionGraphQLField("explicitFilter")
     )
-    "An explicitly specified acquisition filter. When null, the filter is determined automatically from the acquisition mode and the first science filter at sequence-generation time."
+    "An explicitly specified acquisition filter. When null, the filter is determined automatically from the acquisition mode and the first science filter (K, if that is PAH) at sequence-generation time."
 
     @classmethod
     def sky_offset(cls) -> "OffsetFields":
@@ -9984,21 +10009,15 @@ class GroupedImagingVariantFields(GraphQLField):
     "Whether the filters should appear in the sequence in increasing or decreasing\norder by their wavelength."
 
     @classmethod
-    def offsets(cls) -> "TelescopeConfigGeneratorFields":
-        """Offset generator for the science object datasets. The same offset sequence is
-        created for each filter using the specified generator."""
-        return TelescopeConfigGeneratorFields("offsets")
+    def pattern(cls) -> "ImagingPatternFields":
+        """Where the telescope is positioned for each exposure, and in which order
+        object and sky positions are taken."""
+        return ImagingPatternFields("pattern")
 
-    sky_count: "GroupedImagingVariantGraphQLField" = GroupedImagingVariantGraphQLField(
-        "skyCount"
+    round_up: "GroupedImagingVariantGraphQLField" = GroupedImagingVariantGraphQLField(
+        "roundUp"
     )
-    "Number of sky positions to collect before and after object datasets. For\nexample, if set to 2 there will be two sky positions before a group of object\nexposures and two more after using the same filter as the object datasets."
-
-    @classmethod
-    def sky_offsets(cls) -> "TelescopeConfigGeneratorFields":
-        """Offset generator to use for the sky datasets."""
-        return TelescopeConfigGeneratorFields("skyOffsets")
-
+    "When true every repetition of the pattern is completed, so more object\nexposures than requested may be collected.  When false the object exposures\nstop at the requested number, and the sky positions of the repetition that is\nunder way are still taken."
     exposures_per_offset: "GroupedImagingVariantGraphQLField" = (
         GroupedImagingVariantGraphQLField("exposuresPerOffset")
     )
@@ -10006,9 +10025,7 @@ class GroupedImagingVariantFields(GraphQLField):
 
     def fields(
         self,
-        *subfields: Union[
-            GroupedImagingVariantGraphQLField, "TelescopeConfigGeneratorFields"
-        ],
+        *subfields: Union[GroupedImagingVariantGraphQLField, "ImagingPatternFields"],
     ) -> "GroupedImagingVariantFields":
         """Subfields should come from the GroupedImagingVariantFields class"""
         self._subfields.extend(subfields)
@@ -10685,6 +10702,37 @@ class ImagingConfigOptionGnirsFields(GraphQLField):
         return self
 
 
+class ImagingPatternFields(GraphQLField):
+    """An imaging offset pattern: the offset generators and the ordered segments that
+    take positions from them.  The segments are repeated, in order, until enough
+    object exposures have been collected."""
+
+    @classmethod
+    def generators(cls) -> "TelescopeConfigGeneratorFields":
+        """Offset generators, which the segments refer to by their position in this list."""
+        return TelescopeConfigGeneratorFields("generators")
+
+    @classmethod
+    def segments(cls) -> "ImagingSegmentFields":
+        return ImagingSegmentFields("segments")
+
+    def fields(
+        self,
+        *subfields: Union[
+            ImagingPatternGraphQLField,
+            "ImagingSegmentFields",
+            "TelescopeConfigGeneratorFields",
+        ],
+    ) -> "ImagingPatternFields":
+        """Subfields should come from the ImagingPatternFields class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "ImagingPatternFields":
+        self._alias = alias
+        return self
+
+
 class ImagingScienceRequirementsFields(GraphQLField):
     @classmethod
     def minimum_fov(cls) -> "AngleFields":
@@ -10713,6 +10761,27 @@ class ImagingScienceRequirementsFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "ImagingScienceRequirementsFields":
+        self._alias = alias
+        return self
+
+
+class ImagingSegmentFields(GraphQLField):
+    """A number of positions taken from one generator, as object or sky positions."""
+
+    generator: "ImagingSegmentGraphQLField" = ImagingSegmentGraphQLField("generator")
+    "Position of the generator in the pattern's `generators` list, from 0."
+    purpose: "ImagingSegmentGraphQLField" = ImagingSegmentGraphQLField("purpose")
+    count: "ImagingSegmentGraphQLField" = ImagingSegmentGraphQLField("count")
+    "Number of positions taken each time the pattern repeats.  Null when the\nsegment takes as many positions as the object exposures need; the pattern is\nthen run once."
+    guiding: "ImagingSegmentGraphQLField" = ImagingSegmentGraphQLField("guiding")
+    "Whether the positions are guided.  Null for a generator of `ENUMERATED` type,\nwhere each position has its own guide state."
+
+    def fields(self, *subfields: ImagingSegmentGraphQLField) -> "ImagingSegmentFields":
+        """Subfields should come from the ImagingSegmentFields class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "ImagingSegmentFields":
         self._alias = alias
         return self
 
@@ -10788,21 +10857,15 @@ class InterleavedImagingVariantFields(GraphQLField):
     through the set of filters in use."""
 
     @classmethod
-    def offsets(cls) -> "TelescopeConfigGeneratorFields":
-        """Offset generator for the science object datasets. The offset pattern is
-        applied to the sequence of science datasets as a whole."""
-        return TelescopeConfigGeneratorFields("offsets")
+    def pattern(cls) -> "ImagingPatternFields":
+        """Where the telescope is positioned for each exposure, and in which order
+        object and sky positions are taken."""
+        return ImagingPatternFields("pattern")
 
-    sky_count: "InterleavedImagingVariantGraphQLField" = (
-        InterleavedImagingVariantGraphQLField("skyCount")
+    round_up: "InterleavedImagingVariantGraphQLField" = (
+        InterleavedImagingVariantGraphQLField("roundUp")
     )
-    "Number of sky positions to collect, per filter, before and after a series of\nobject datasets.  For example, if set to 2 and 2 filters are in use, there\nwould be 4 sky positions before (2 per filter) and 4 after (2 per filter)."
-
-    @classmethod
-    def sky_offsets(cls) -> "TelescopeConfigGeneratorFields":
-        """Offset generator to use for the sky datasets."""
-        return TelescopeConfigGeneratorFields("skyOffsets")
-
+    "When true every repetition of the pattern is completed, so more object\nexposures than requested may be collected.  When false the object exposures\nstop at the requested number, and the sky positions of the repetition that is\nunder way are still taken."
     exposures_per_offset: "InterleavedImagingVariantGraphQLField" = (
         InterleavedImagingVariantGraphQLField("exposuresPerOffset")
     )
@@ -10811,7 +10874,7 @@ class InterleavedImagingVariantFields(GraphQLField):
     def fields(
         self,
         *subfields: Union[
-            InterleavedImagingVariantGraphQLField, "TelescopeConfigGeneratorFields"
+            InterleavedImagingVariantGraphQLField, "ImagingPatternFields"
         ],
     ) -> "InterleavedImagingVariantFields":
         """Subfields should come from the InterleavedImagingVariantFields class"""
@@ -11567,12 +11630,19 @@ class MaskDefinitionFields(GraphQLField):
         has no average."""
         return AngleFields("averageSlitWidth")
 
+    @classmethod
+    def nod_and_shuffle(cls) -> "MaskNodAndShuffleFields":
+        """The nod & shuffle design of the mask, null when it was not designed for nod
+        & shuffle.  Also null for masks uploaded before the design was recorded."""
+        return MaskNodAndShuffleFields("nodAndShuffle")
+
     def fields(
         self,
         *subfields: Union[
             MaskDefinitionGraphQLField,
             "AngleFields",
             "CoordinatesFields",
+            "MaskNodAndShuffleFields",
             "MaskSlitFields",
         ],
     ) -> "MaskDefinitionFields":
@@ -11581,6 +11651,43 @@ class MaskDefinitionFields(GraphQLField):
         return self
 
     def alias(self, alias: str) -> "MaskDefinitionFields":
+        self._alias = alias
+        return self
+
+
+class MaskNodAndShuffleFields(GraphQLField):
+    """The nod & shuffle design of a MOS mask: micro shuffle, where every science
+    slit has the same length, or band shuffle, where slits are confined to bands."""
+
+    shuffle_distance: "MaskNodAndShuffleGraphQLField" = MaskNodAndShuffleGraphQLField(
+        "shuffleDistance"
+    )
+    "Charge shuffle distance the mask was designed for, in unbinned pixels."
+    binning: "MaskNodAndShuffleGraphQLField" = MaskNodAndShuffleGraphQLField("binning")
+    "Detector binning the design assumes."
+
+    @classmethod
+    def slit_length(cls) -> "AngleFields":
+        """Micro shuffle: the length of every science slit.  Null for band shuffle."""
+        return AngleFields("slitLength")
+
+    band_size: "MaskNodAndShuffleGraphQLField" = MaskNodAndShuffleGraphQLField(
+        "bandSize"
+    )
+    "Band shuffle: height of a science band, in unbinned pixels.  Null for micro\nshuffle."
+    band_offset: "MaskNodAndShuffleGraphQLField" = MaskNodAndShuffleGraphQLField(
+        "bandOffset"
+    )
+    "Band shuffle: offset of the band pattern, in unbinned pixels.  Null for\nmicro shuffle."
+
+    def fields(
+        self, *subfields: Union[MaskNodAndShuffleGraphQLField, "AngleFields"]
+    ) -> "MaskNodAndShuffleFields":
+        """Subfields should come from the MaskNodAndShuffleFields class"""
+        self._subfields.extend(subfields)
+        return self
+
+    def alias(self, alias: str) -> "MaskNodAndShuffleFields":
         self._alias = alias
         return self
 
@@ -13373,6 +13480,10 @@ class RandomTelescopeConfigGeneratorFields(GraphQLField):
     seed: "RandomTelescopeConfigGeneratorGraphQLField" = (
         RandomTelescopeConfigGeneratorGraphQLField("seed")
     )
+    count: "RandomTelescopeConfigGeneratorGraphQLField" = (
+        RandomTelescopeConfigGeneratorGraphQLField("count")
+    )
+    "When set, this many positions are generated once and then repeat."
 
     def fields(
         self,
@@ -14044,24 +14155,18 @@ class ScorpioImagingFields(GraphQLField):
         return ExposureTimeModeFields("z")
 
     @classmethod
-    def offsets(cls) -> "TelescopeConfigGeneratorFields":
-        """Offset generator for the science object datasets."""
-        return TelescopeConfigGeneratorFields("offsets")
+    def pattern(cls) -> "ImagingPatternFields":
+        """Where the telescope is positioned for each step, and in which order object
+        and sky positions are taken."""
+        return ImagingPatternFields("pattern")
 
-    sky_count: "ScorpioImagingGraphQLField" = ScorpioImagingGraphQLField("skyCount")
-    "Number of sky positions to collect before and after the object datasets."
-
-    @classmethod
-    def sky_offsets(cls) -> "TelescopeConfigGeneratorFields":
-        """Offset generator for the sky positions."""
-        return TelescopeConfigGeneratorFields("skyOffsets")
+    round_up: "ScorpioImagingGraphQLField" = ScorpioImagingGraphQLField("roundUp")
+    "When true every repetition of the pattern is completed, so more object steps\nthan `stepCount` may be collected.  When false the object steps stop at\n`stepCount`, and the sky positions of the repetition that is under way are\nstill taken."
 
     def fields(
         self,
         *subfields: Union[
-            ScorpioImagingGraphQLField,
-            "ExposureTimeModeFields",
-            "TelescopeConfigGeneratorFields",
+            ScorpioImagingGraphQLField, "ExposureTimeModeFields", "ImagingPatternFields"
         ],
     ) -> "ScorpioImagingFields":
         """Subfields should come from the ScorpioImagingFields class"""
@@ -15933,7 +16038,7 @@ class TargetEnvironmentFields(GraphQLField):
     default_guide_probe: "TargetEnvironmentGraphQLField" = (
         TargetEnvironmentGraphQLField("defaultGuideProbe")
     )
-    "The default guide probe for the observing mode and asterism track type. Null\nwhen the observation has no observing mode or targets, or when the mode does\nnot support guiding."
+    "The default guide probe for the observing mode and asterism track type. Null\nwhen the observation has no observing mode or targets, when the mode does not\nsupport guiding, or when the observation is a day calibration (twilights\nincluded), which is not guided.  GMOS nod & shuffle guides with the GMOS\nOIWFS only, so it has no default for a nonsidereal target."
     explicit_guide_probe: "TargetEnvironmentGraphQLField" = (
         TargetEnvironmentGraphQLField("explicitGuideProbe")
     )

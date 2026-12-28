@@ -1198,6 +1198,10 @@ class GmosSouthIfuInput(BaseModel):
         alias=str("explicitTelescopeConfigs"), default=None
     )
     "The explicitTelescopeConfigs field may be unset by assigning a null value, or ignored by skipping it altogether"
+    nod_and_shuffle: Optional["GmosNodAndShuffleConfigInput"] = Field(
+        alias=str("nodAndShuffle"), default=None
+    )
+    "The nod & shuffle option.  It is turned off by assigning a null value, or\nignored by skipping it altogether."
     acquisition: Optional["GmosSouthIfuAcquisitionInput"] = None
     "Parameters that override acquisition defaults."
 
@@ -1269,6 +1273,10 @@ class GmosNorthMosInput(BaseModel):
         alias=str("explicitTelescopeConfigs"), default=None
     )
     "The explicitTelescopeConfigs field may be unset by assigning a null value, or ignored by skipping it altogether"
+    nod_and_shuffle: Optional["GmosNodAndShuffleConfigInput"] = Field(
+        alias=str("nodAndShuffle"), default=None
+    )
+    "The nod & shuffle option.  It is turned off by assigning a null value, or\nignored by skipping it altogether."
     acquisition: Optional["GmosNorthMosAcquisitionInput"] = None
     "Parameters that override acquisition defaults."
 
@@ -1336,6 +1344,10 @@ class GmosSouthMosInput(BaseModel):
         alias=str("explicitTelescopeConfigs"), default=None
     )
     "The explicitTelescopeConfigs field may be unset by assigning a null value, or ignored by skipping it altogether"
+    nod_and_shuffle: Optional["GmosNodAndShuffleConfigInput"] = Field(
+        alias=str("nodAndShuffle"), default=None
+    )
+    "The nod & shuffle option.  It is turned off by assigning a null value, or\nignored by skipping it altogether."
     acquisition: Optional["GmosSouthMosAcquisitionInput"] = None
     "Parameters that override acquisition defaults."
 
@@ -1590,6 +1602,27 @@ class OffsetInput(BaseModel):
     "Offset in q"
 
 
+class ImagingPatternInput(BaseModel):
+    """The offset generators and segments of an imaging pattern.  A pattern needs at
+    least one object segment."""
+
+    generators: list["TelescopeConfigGeneratorInput"]
+    "Offset generators, which the segments refer to by their position in this list."
+    segments: list["ImagingSegmentInput"]
+
+
+class ImagingSegmentInput(BaseModel):
+    """A segment of an imaging pattern."""
+
+    generator: Any
+    "Position of the generator in the pattern's `generators` list, from 0."
+    purpose: OffsetPurpose
+    count: Optional[Any] = None
+    "Number of positions taken each time the pattern repeats.  Omit it to take as\nmany positions as the object exposures need.  Only one segment may do so, it\nmust be an object segment, and every other segment must be a sky segment."
+    guiding: Optional[GuideState] = None
+    "Whether the positions are guided.  Defaults to guided for object and unguided\nfor sky positions.  May not be given for a generator of `ENUMERATED` type."
+
+
 class TelescopeConfigGeneratorInput(BaseModel):
     """An offset generator is specified by defining one of the `enumerated`, `random`,
     `spiral`, `uniform` or `fixedGrid` options.  If none are defined, the generator
@@ -1615,6 +1648,8 @@ class RandomTelescopeConfigGeneratorInput(BaseModel):
     "Center of the random pattern.  Defaults to (0, 0)."
     seed: Optional[Any] = None
     "Random generator seed, which will default to a random value if not specified."
+    count: Optional[Any] = None
+    "When set, this many positions are generated once and then repeat.  Otherwise\nevery position is new."
 
 
 class SpiralTelescopeConfigGeneratorInput(BaseModel):
@@ -3652,14 +3687,10 @@ class GroupedImagingVariantInput(BaseModel):
 
     order: Optional[WavelengthOrder] = None
     "Whether the filters should appear in the sequence in increasing or decreasing\norder by their wavelength.  Defaults to `INCREASING` on create.  If absent on\nupdate, the current value is kept, unless switching from another variant, in\nwhich case it is reset to `INCREASING`."
-    offsets: Optional["TelescopeConfigGeneratorInput"] = None
-    "Offset generator for the science object datasets. The same offset sequence is\ncreated for each filter using the specified generator.  If not specified, no\noffsets will be used."
-    sky_count: Optional[Any] = Field(alias=str("skyCount"), default=None)
-    "Number of sky positions to collect before and after object datasets. For\nexample, if set to 2 there will be two sky positions before a group of object\nexposures and two more after using the same filter as the object datasets.\nDefaults to 0 on creation.  If absent on update, the current value is kept,\nunless switching from another variant, in which case it is reset to 0."
-    sky_offsets: Optional["TelescopeConfigGeneratorInput"] = Field(
-        alias=str("skyOffsets"), default=None
-    )
-    "Offset generator to use for sky positions.  If not specified, no offsets will\nbe used."
+    pattern: Optional["ImagingPatternInput"] = None
+    "Where the telescope is positioned for each exposure, and in which order\nobject and sky positions are taken.  The pattern is replaced as a whole.\nDefaults to object exposures with no offsets on creation.  If absent on\nupdate, the current pattern is kept."
+    round_up: Optional[bool] = Field(alias=str("roundUp"), default=None)
+    "Whether every repetition of the pattern is completed.  Defaults to false on\ncreation.  If absent on update, the current value is kept."
     exposures_per_offset: Optional[Any] = Field(
         alias=str("exposuresPerOffset"), default=None
     )
@@ -3669,14 +3700,10 @@ class GroupedImagingVariantInput(BaseModel):
 class InterleavedImagingVariantInput(BaseModel):
     """Input used for specifying GMOS interleaved filter imaging."""
 
-    offsets: Optional["TelescopeConfigGeneratorInput"] = None
-    "Offset generator for the science object datasets. The offset pattern is\ncreated for the sequence of science datasets as a whole."
-    sky_count: Optional[Any] = Field(alias=str("skyCount"), default=None)
-    "Number of sky positions to collect, per filter, before and after a series of\nobject datasets.  Defaults to 0 on creation.  If absent on update, the current\nvalue is kept, unless switching from another variant, in which case it is\nreset to 0."
-    sky_offsets: Optional["TelescopeConfigGeneratorInput"] = Field(
-        alias=str("skyOffsets"), default=None
-    )
-    "Offset generator to use for sky positions.  If not specified, no offsets will\nbe used.  When specifying an offset generator, the skyCount should be set to\na value greater than 0."
+    pattern: Optional["ImagingPatternInput"] = None
+    "Where the telescope is positioned for each exposure, and in which order\nobject and sky positions are taken.  The pattern is replaced as a whole.\nDefaults to object exposures with no offsets on creation.  If absent on\nupdate, the current pattern is kept."
+    round_up: Optional[bool] = Field(alias=str("roundUp"), default=None)
+    "Whether every repetition of the pattern is completed.  Defaults to false on\ncreation.  If absent on update, the current value is kept."
     exposures_per_offset: Optional[Any] = Field(
         alias=str("exposuresPerOffset"), default=None
     )
@@ -3943,14 +3970,10 @@ class ScorpioImagingInput(BaseModel):
     "Exposure time mode of the i channel.  It cannot be unset with a null value."
     z: Optional["ExposureTimeModeInput"] = None
     "Exposure time mode of the z channel.  It cannot be unset with a null value."
-    offsets: Optional["TelescopeConfigGeneratorInput"] = None
-    "Offset generator for the science object datasets.  If not specified, no\noffsets are used.  May be unset by assigning a null value."
-    sky_count: Optional[Any] = Field(alias=str("skyCount"), default=None)
-    "Number of sky positions to collect before and after the object datasets.\nDefaults to 0 on create.  It cannot be unset with a null value."
-    sky_offsets: Optional["TelescopeConfigGeneratorInput"] = Field(
-        alias=str("skyOffsets"), default=None
-    )
-    "Offset generator for the sky positions.  If not specified, no offsets are\nused.  May be unset by assigning a null value."
+    pattern: Optional["ImagingPatternInput"] = None
+    "Where the telescope is positioned for each step, and in which order object\nand sky positions are taken.  The pattern is replaced as a whole.  Defaults\nto object steps with no offsets on creation.  If absent on update, the\ncurrent pattern is kept.  It cannot be unset with a null value."
+    round_up: Optional[bool] = Field(alias=str("roundUp"), default=None)
+    "Whether every repetition of the pattern is completed.  Defaults to false on\ncreation.  If absent on update, the current value is kept.  It cannot be\nunset with a null value."
 
 
 class ImagingScienceRequirementsInput(BaseModel):
@@ -6802,6 +6825,7 @@ SchedulingConstraintsInput.model_rebuild()
 ObservationPropertiesInput.model_rebuild()
 ObservationTimesInput.model_rebuild()
 OffsetInput.model_rebuild()
+ImagingPatternInput.model_rebuild()
 TelescopeConfigGeneratorInput.model_rebuild()
 EnumeratedTelescopeConfigGeneratorInput.model_rebuild()
 RandomTelescopeConfigGeneratorInput.model_rebuild()

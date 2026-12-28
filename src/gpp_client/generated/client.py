@@ -829,23 +829,7 @@ class GraphQLClient(AsyncBaseClient):
             fragment GOATSImagingVariant on ImagingVariant {
               variantType
               grouped {
-                skyCount
-                skyOffsets {
-                  ...GOATSTelescopeConfigGenerator
-                }
                 order
-                offsets {
-                  ...GOATSTelescopeConfigGenerator
-                }
-              }
-              interleaved {
-                offsets {
-                  ...GOATSTelescopeConfigGenerator
-                }
-                skyCount
-                skyOffsets {
-                  ...GOATSTelescopeConfigGenerator
-                }
               }
               preImaging {
                 offset1 {
@@ -1084,48 +1068,6 @@ class GraphQLClient(AsyncBaseClient):
                       stellarLibrary
                     }
                   }
-                }
-              }
-            }
-
-            fragment GOATSTelescopeConfig on TelescopeConfig {
-              guiding
-              offset {
-                ...GOATSOffset
-              }
-            }
-
-            fragment GOATSTelescopeConfigGenerator on TelescopeConfigGenerator {
-              generatorType
-              enumerated {
-                values {
-                  ...GOATSTelescopeConfig
-                }
-              }
-              random {
-                seed
-                size {
-                  arcseconds
-                }
-                center {
-                  ...GOATSOffset
-                }
-              }
-              spiral {
-                seed
-                size {
-                  arcseconds
-                }
-                center {
-                  ...GOATSOffset
-                }
-              }
-              uniform {
-                cornerA {
-                  ...GOATSOffset
-                }
-                cornerB {
-                  ...GOATSOffset
                 }
               }
             }
@@ -13817,6 +13759,65 @@ class GraphQLClient(AsyncBaseClient):
                       parentId
                       parentIndex
                       system
+                      calibrationRoles
+                      standing {
+                        calculationState
+                        value {
+                          status
+                          groupId
+                        }
+                      }
+                      timeEstimateRange {
+                        calculationState
+                        value {
+                          minimum {
+                            program {
+                              seconds
+                            }
+                            nonCharged {
+                              seconds
+                            }
+                            total {
+                              seconds
+                            }
+                          }
+                          maximum {
+                            program {
+                              seconds
+                            }
+                            nonCharged {
+                              seconds
+                            }
+                            total {
+                              seconds
+                            }
+                          }
+                        }
+                      }
+                      constraints {
+                        __typename
+                        type
+                        ... on AndGroupConstraints {
+                          __typename
+                          type
+                          ordered
+                          minimumInterval {
+                            seconds
+                          }
+                          maximumInterval {
+                            seconds
+                          }
+                          strictIntervals
+                          sameNight
+                          minimumObservationsPerNight
+                          maximumObservationsPerNight
+                        }
+                        ... on OrGroupConstraints {
+                          __typename
+                          type
+                          minimumRequired
+                        }
+                      }
                       progress {
                         calculationState
                         value {
