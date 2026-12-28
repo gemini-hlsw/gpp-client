@@ -1983,10 +1983,12 @@ telescope nods between positions A and B while the detector shuffles the charge.
 
 Each value is the explicit one, where set, or else a default.  The defaults are
 those of the preset the observing mode starts with (for long slit, nodding along
-the slit) and the rest of the observation.
+the slit for a compact object) and the rest of the observation.
 
-This is the option of the long slit modes, whose presets have a default for
-every value.
+In MOS the defaults follow the design of the mask: micro shuffle before a mask
+is attached and for a micro shuffle mask, nod to sky for a band shuffle mask.
+A mask that was not designed for nod & shuffle, which is an error, has the
+defaults of an observation without a mask.
 """
 type GmosNodAndShuffleConfig {
   """
@@ -2037,8 +2039,10 @@ type GmosNodAndShuffleConfig {
   """
   Exposure at each nod position of each cycle.  A time and count exposure time
   mode sets the time of a whole step, which is then divided among the cycles
-  and the two positions, so that this is the explicit or default value only
-  when the cycles come to a whole number of it.
+  and the two positions and rounded to an even number of seconds, since each
+  nod exposes for half of it.  So this is the explicit or default value only
+  when the cycles come to a whole number of it, and a step runs for the
+  closest time to the one set that the rounding allows.
   """
   timePerPosition: TimeSpan!
 
@@ -2868,6 +2872,12 @@ input GmosSouthIfuInput {
   """
   explicitTelescopeConfigs: [TelescopeConfigInput!]
 
+  """
+  The nod & shuffle option.  It is turned off by assigning a null value, or
+  ignored by skipping it altogether.
+  """
+  nodAndShuffle: GmosNodAndShuffleConfigInput
+
   """Parameters that override acquisition defaults."""
   acquisition: GmosSouthIfuAcquisitionInput
 }
@@ -2966,6 +2976,12 @@ input GmosNorthMosInput {
   """
   explicitTelescopeConfigs: [TelescopeConfigInput!]
 
+  """
+  The nod & shuffle option.  It is turned off by assigning a null value, or
+  ignored by skipping it altogether.
+  """
+  nodAndShuffle: GmosNodAndShuffleConfigInput
+
   """Parameters that override acquisition defaults."""
   acquisition: GmosNorthMosAcquisitionInput
 }
@@ -3059,6 +3075,12 @@ input GmosSouthMosInput {
   The explicitTelescopeConfigs field may be unset by assigning a null value, or ignored by skipping it altogether
   """
   explicitTelescopeConfigs: [TelescopeConfigInput!]
+
+  """
+  The nod & shuffle option.  It is turned off by assigning a null value, or
+  ignored by skipping it altogether.
+  """
+  nodAndShuffle: GmosNodAndShuffleConfigInput
 
   """Parameters that override acquisition defaults."""
   acquisition: GmosSouthMosAcquisitionInput
@@ -4148,6 +4170,73 @@ input OffsetInput {
 }
 
 """
+An imaging offset pattern: the offset generators and the ordered segments that
+take positions from them.  The segments are repeated, in order, until enough
+object exposures have been collected.
+"""
+type ImagingPattern {
+  """
+  Offset generators, which the segments refer to by their position in this list.
+  """
+  generators: [TelescopeConfigGenerator!]!
+  segments: [ImagingSegment!]!
+}
+
+"""
+A number of positions taken from one generator, as object or sky positions.
+"""
+type ImagingSegment {
+  """Position of the generator in the pattern's `generators` list, from 0."""
+  generator: NonNegInt!
+  purpose: OffsetPurpose!
+
+  """
+  Number of positions taken each time the pattern repeats.  Null when the
+  segment takes as many positions as the object exposures need; the pattern is
+  then run once.
+  """
+  count: PosInt
+
+  """
+  Whether the positions are guided.  Null for a generator of `ENUMERATED` type,
+  where each position has its own guide state.
+  """
+  guiding: GuideState
+}
+
+"""
+The offset generators and segments of an imaging pattern.  A pattern needs at
+least one object segment.
+"""
+input ImagingPatternInput {
+  """
+  Offset generators, which the segments refer to by their position in this list.
+  """
+  generators: [TelescopeConfigGeneratorInput!]!
+  segments: [ImagingSegmentInput!]!
+}
+
+"""A segment of an imaging pattern."""
+input ImagingSegmentInput {
+  """Position of the generator in the pattern's `generators` list, from 0."""
+  generator: NonNegInt!
+  purpose: OffsetPurpose!
+
+  """
+  Number of positions taken each time the pattern repeats.  Omit it to take as
+  many positions as the object exposures need.  Only one segment may do so, it
+  must be an object segment, and every other segment must be a sky segment.
+  """
+  count: PosInt
+
+  """
+  Whether the positions are guided.  Defaults to guided for object and unguided
+  for sky positions.  May not be given for a generator of `ENUMERATED` type.
+  """
+  guiding: GuideState
+}
+
+"""
 An offset generator produces a series of offsets according to generator-specific
 parameters.  Only (at most) one of `enumerated`, `random`, `spiral` or `uniform`
 will be defined.  All others will be `null`.  The `generatorType` corresponds to
@@ -4200,6 +4289,9 @@ type RandomTelescopeConfigGenerator {
   size: Angle!
   center: Offset!
   seed: Long!
+
+  """When set, this many positions are generated once and then repeat."""
+  count: PosInt
 }
 
 input RandomTelescopeConfigGeneratorInput {
@@ -4213,6 +4305,12 @@ input RandomTelescopeConfigGeneratorInput {
   Random generator seed, which will default to a random value if not specified.
   """
   seed: Long
+
+  """
+  When set, this many positions are generated once and then repeat.  Otherwise
+  every position is new.
+  """
+  count: PosInt
 }
 
 type SpiralTelescopeConfigGenerator {
@@ -7613,6 +7711,41 @@ type MaskDefinition {
   has no average.
   """
   averageSlitWidth: Angle
+
+  """
+  The nod & shuffle design of the mask, null when it was not designed for nod
+  & shuffle.  Also null for masks uploaded before the design was recorded.
+  """
+  nodAndShuffle: MaskNodAndShuffle
+}
+
+"""
+The nod & shuffle design of a MOS mask: micro shuffle, where every science
+slit has the same length, or band shuffle, where slits are confined to bands.
+"""
+type MaskNodAndShuffle {
+  """Charge shuffle distance the mask was designed for, in unbinned pixels."""
+  shuffleDistance: Int!
+
+  """Detector binning the design assumes."""
+  binning: Int!
+
+  """
+  Micro shuffle: the length of every science slit.  Null for band shuffle.
+  """
+  slitLength: Angle
+
+  """
+  Band shuffle: height of a science band, in unbinned pixels.  Null for micro
+  shuffle.
+  """
+  bandSize: Int
+
+  """
+  Band shuffle: offset of the band pattern, in unbinned pixels.  Null for
+  micro shuffle.
+  """
+  bandOffset: Int
 }
 
 """
@@ -10671,7 +10804,7 @@ type GnirsImagingAcquisition {
   explicitAcquisitionType: GnirsAcquisitionType
 
   """
-  An explicitly specified acquisition filter. When null, the filter is determined automatically from the acquisition mode and the first science filter at sequence-generation time.
+  An explicitly specified acquisition filter. When null, the filter is determined automatically from the acquisition mode and the first science filter (K, if that is PAH) at sequence-generation time.
   """
   explicitFilter: GnirsFilter
 
@@ -11878,20 +12011,18 @@ type GroupedImagingVariant {
   order: WavelengthOrder!
 
   """
-  Offset generator for the science object datasets. The same offset sequence is
-  created for each filter using the specified generator.
+  Where the telescope is positioned for each exposure, and in which order
+  object and sky positions are taken.
   """
-  offsets: TelescopeConfigGenerator!
+  pattern: ImagingPattern!
 
   """
-  Number of sky positions to collect before and after object datasets. For
-  example, if set to 2 there will be two sky positions before a group of object
-  exposures and two more after using the same filter as the object datasets.
+  When true every repetition of the pattern is completed, so more object
+  exposures than requested may be collected.  When false the object exposures
+  stop at the requested number, and the sky positions of the repetition that is
+  under way are still taken.
   """
-  skyCount: NonNegInt!
-
-  """Offset generator to use for the sky datasets."""
-  skyOffsets: TelescopeConfigGenerator!
+  roundUp: Boolean!
 
   """
   Number of consecutive science exposures to collect at each object offset
@@ -11912,26 +12043,18 @@ input GroupedImagingVariantInput {
   order: WavelengthOrder
 
   """
-  Offset generator for the science object datasets. The same offset sequence is
-  created for each filter using the specified generator.  If not specified, no
-  offsets will be used.
+  Where the telescope is positioned for each exposure, and in which order
+  object and sky positions are taken.  The pattern is replaced as a whole.
+  Defaults to object exposures with no offsets on creation.  If absent on
+  update, the current pattern is kept.
   """
-  offsets: TelescopeConfigGeneratorInput
+  pattern: ImagingPatternInput
 
   """
-  Number of sky positions to collect before and after object datasets. For
-  example, if set to 2 there will be two sky positions before a group of object
-  exposures and two more after using the same filter as the object datasets.
-  Defaults to 0 on creation.  If absent on update, the current value is kept,
-  unless switching from another variant, in which case it is reset to 0.
+  Whether every repetition of the pattern is completed.  Defaults to false on
+  creation.  If absent on update, the current value is kept.
   """
-  skyCount: NonNegInt
-
-  """
-  Offset generator to use for sky positions.  If not specified, no offsets will
-  be used.
-  """
-  skyOffsets: TelescopeConfigGeneratorInput
+  roundUp: Boolean
 
   """
   Number of consecutive science exposures to collect at each object offset
@@ -11948,20 +12071,18 @@ through the set of filters in use.
 """
 type InterleavedImagingVariant {
   """
-  Offset generator for the science object datasets. The offset pattern is
-  applied to the sequence of science datasets as a whole.
+  Where the telescope is positioned for each exposure, and in which order
+  object and sky positions are taken.
   """
-  offsets: TelescopeConfigGenerator!
+  pattern: ImagingPattern!
 
   """
-  Number of sky positions to collect, per filter, before and after a series of
-  object datasets.  For example, if set to 2 and 2 filters are in use, there
-  would be 4 sky positions before (2 per filter) and 4 after (2 per filter).
+  When true every repetition of the pattern is completed, so more object
+  exposures than requested may be collected.  When false the object exposures
+  stop at the requested number, and the sky positions of the repetition that is
+  under way are still taken.
   """
-  skyCount: NonNegInt!
-
-  """Offset generator to use for the sky datasets."""
-  skyOffsets: TelescopeConfigGenerator!
+  roundUp: Boolean!
 
   """
   Number of consecutive science exposures to collect in one filter at each
@@ -11975,25 +12096,18 @@ type InterleavedImagingVariant {
 """Input used for specifying GMOS interleaved filter imaging."""
 input InterleavedImagingVariantInput {
   """
-  Offset generator for the science object datasets. The offset pattern is
-  created for the sequence of science datasets as a whole.
+  Where the telescope is positioned for each exposure, and in which order
+  object and sky positions are taken.  The pattern is replaced as a whole.
+  Defaults to object exposures with no offsets on creation.  If absent on
+  update, the current pattern is kept.
   """
-  offsets: TelescopeConfigGeneratorInput
+  pattern: ImagingPatternInput
 
   """
-  Number of sky positions to collect, per filter, before and after a series of
-  object datasets.  Defaults to 0 on creation.  If absent on update, the current
-  value is kept, unless switching from another variant, in which case it is
-  reset to 0.
+  Whether every repetition of the pattern is completed.  Defaults to false on
+  creation.  If absent on update, the current value is kept.
   """
-  skyCount: NonNegInt
-
-  """
-  Offset generator to use for sky positions.  If not specified, no offsets will
-  be used.  When specifying an offset generator, the skyCount should be set to
-  a value greater than 0.
-  """
-  skyOffsets: TelescopeConfigGeneratorInput
+  roundUp: Boolean
 
   """
   Number of consecutive science exposures to collect in one filter at each
@@ -12967,6 +13081,9 @@ type GmosSouthIfu {
   """
   initialCentralWavelength: Wavelength!
 
+  """The nod & shuffle option, null when the mode does not nod and shuffle."""
+  nodAndShuffle: GmosNodAndShuffleConfig
+
   """Parameters that override acquisition defaults."""
   acquisition: GmosSouthIfuAcquisition!
 }
@@ -13164,6 +13281,9 @@ type GmosNorthMos {
   field for the wavelength that will be used in the observation.
   """
   initialCentralWavelength: Wavelength!
+
+  """The nod & shuffle option, null when the mode does not nod and shuffle."""
+  nodAndShuffle: GmosNodAndShuffleConfig
 
   """Parameters that override acquisition defaults."""
   acquisition: GmosNorthMosAcquisition!
@@ -13363,6 +13483,9 @@ type GmosSouthMos {
   field for the wavelength that will be used in the observation.
   """
   initialCentralWavelength: Wavelength!
+
+  """The nod & shuffle option, null when the mode does not nod and shuffle."""
+  nodAndShuffle: GmosNodAndShuffleConfig
 
   """Parameters that override acquisition defaults."""
   acquisition: GmosSouthMosAcquisition!
@@ -15039,16 +15162,19 @@ type ScorpioImaging {
   """
   z: ExposureTimeMode!
 
-  """Offset generator for the science object datasets."""
-  offsets: TelescopeConfigGenerator!
+  """
+  Where the telescope is positioned for each step, and in which order object
+  and sky positions are taken.
+  """
+  pattern: ImagingPattern!
 
   """
-  Number of sky positions to collect before and after the object datasets.
+  When true every repetition of the pattern is completed, so more object steps
+  than `stepCount` may be collected.  When false the object steps stop at
+  `stepCount`, and the sky positions of the repetition that is under way are
+  still taken.
   """
-  skyCount: NonNegInt!
-
-  """Offset generator for the sky positions."""
-  skyOffsets: TelescopeConfigGenerator!
+  roundUp: Boolean!
 }
 
 """
@@ -15093,22 +15219,19 @@ input ScorpioImagingInput {
   z: ExposureTimeModeInput
 
   """
-  Offset generator for the science object datasets.  If not specified, no
-  offsets are used.  May be unset by assigning a null value.
+  Where the telescope is positioned for each step, and in which order object
+  and sky positions are taken.  The pattern is replaced as a whole.  Defaults
+  to object steps with no offsets on creation.  If absent on update, the
+  current pattern is kept.  It cannot be unset with a null value.
   """
-  offsets: TelescopeConfigGeneratorInput
+  pattern: ImagingPatternInput
 
   """
-  Number of sky positions to collect before and after the object datasets.
-  Defaults to 0 on create.  It cannot be unset with a null value.
+  Whether every repetition of the pattern is completed.  Defaults to false on
+  creation.  If absent on update, the current value is kept.  It cannot be
+  unset with a null value.
   """
-  skyCount: NonNegInt
-
-  """
-  Offset generator for the sky positions.  If not specified, no offsets are
-  used.  May be unset by assigning a null value.
-  """
-  skyOffsets: TelescopeConfigGeneratorInput
+  roundUp: Boolean
 }
 
 enum GnirsCamera {
@@ -19692,6 +19815,9 @@ enum CalibrationRole {
 
   """CalibrationRole DaytimeMaskImage"""
   DAYTIME_MASK_IMAGE
+
+  """CalibrationRole DaytimeDark"""
+  DAYTIME_DARK
 }
 
 """Target description"""
@@ -19915,8 +20041,10 @@ type TargetEnvironment {
 
   """
   The default guide probe for the observing mode and asterism track type. Null
-  when the observation has no observing mode or targets, or when the mode does
-  not support guiding.
+  when the observation has no observing mode or targets, when the mode does not
+  support guiding, or when the observation is a day calibration (twilights
+  included), which is not guided.  GMOS nod & shuffle guides with the GMOS
+  OIWFS only, so it has no default for a nonsidereal target.
   """
   defaultGuideProbe: GuideProbe
 

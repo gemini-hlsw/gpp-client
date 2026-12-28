@@ -481,6 +481,18 @@ class OffsetGraphQLField(GraphQLField):
         return self
 
 
+class ImagingPatternGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ImagingPatternGraphQLField":
+        self._alias = alias
+        return self
+
+
+class ImagingSegmentGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "ImagingSegmentGraphQLField":
+        self._alias = alias
+        return self
+
+
 class TelescopeConfigGeneratorGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "TelescopeConfigGeneratorGraphQLField":
         self._alias = alias
@@ -957,6 +969,12 @@ class ProposalSummaryFailureGraphQLField(GraphQLField):
 
 class MaskDefinitionGraphQLField(GraphQLField):
     def alias(self, alias: str) -> "MaskDefinitionGraphQLField":
+        self._alias = alias
+        return self
+
+
+class MaskNodAndShuffleGraphQLField(GraphQLField):
+    def alias(self, alias: str) -> "MaskNodAndShuffleGraphQLField":
         self._alias = alias
         return self
 

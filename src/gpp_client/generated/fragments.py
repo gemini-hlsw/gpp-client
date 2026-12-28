@@ -546,106 +546,14 @@ class GOATSOffsetQ(BaseModel):
     arcseconds: Any
 
 
-class GOATSTelescopeConfig(BaseModel):
-    guiding: GuideState
-    offset: "GOATSTelescopeConfigOffset"
-
-
-class GOATSTelescopeConfigOffset(GOATSOffset):
-    pass
-
-
-class GOATSTelescopeConfigGenerator(BaseModel):
-    generator_type: TelescopeConfigGeneratorType = Field(alias="generatorType")
-    enumerated: Optional["GOATSTelescopeConfigGeneratorEnumerated"]
-    random: Optional["GOATSTelescopeConfigGeneratorRandom"]
-    spiral: Optional["GOATSTelescopeConfigGeneratorSpiral"]
-    uniform: Optional["GOATSTelescopeConfigGeneratorUniform"]
-
-
-class GOATSTelescopeConfigGeneratorEnumerated(BaseModel):
-    values: list["GOATSTelescopeConfigGeneratorEnumeratedValues"]
-
-
-class GOATSTelescopeConfigGeneratorEnumeratedValues(GOATSTelescopeConfig):
-    pass
-
-
-class GOATSTelescopeConfigGeneratorRandom(BaseModel):
-    seed: Any
-    size: "GOATSTelescopeConfigGeneratorRandomSize"
-    center: "GOATSTelescopeConfigGeneratorRandomCenter"
-
-
-class GOATSTelescopeConfigGeneratorRandomSize(BaseModel):
-    arcseconds: Any
-
-
-class GOATSTelescopeConfigGeneratorRandomCenter(GOATSOffset):
-    pass
-
-
-class GOATSTelescopeConfigGeneratorSpiral(BaseModel):
-    seed: Any
-    size: "GOATSTelescopeConfigGeneratorSpiralSize"
-    center: "GOATSTelescopeConfigGeneratorSpiralCenter"
-
-
-class GOATSTelescopeConfigGeneratorSpiralSize(BaseModel):
-    arcseconds: Any
-
-
-class GOATSTelescopeConfigGeneratorSpiralCenter(GOATSOffset):
-    pass
-
-
-class GOATSTelescopeConfigGeneratorUniform(BaseModel):
-    corner_a: "GOATSTelescopeConfigGeneratorUniformCornerA" = Field(alias="cornerA")
-    corner_b: "GOATSTelescopeConfigGeneratorUniformCornerB" = Field(alias="cornerB")
-
-
-class GOATSTelescopeConfigGeneratorUniformCornerA(GOATSOffset):
-    pass
-
-
-class GOATSTelescopeConfigGeneratorUniformCornerB(GOATSOffset):
-    pass
-
-
 class GOATSImagingVariant(BaseModel):
     variant_type: ImagingVariantType = Field(alias="variantType")
     grouped: Optional["GOATSImagingVariantGrouped"]
-    interleaved: Optional["GOATSImagingVariantInterleaved"]
     pre_imaging: Optional["GOATSImagingVariantPreImaging"] = Field(alias="preImaging")
 
 
 class GOATSImagingVariantGrouped(BaseModel):
-    sky_count: Any = Field(alias="skyCount")
-    sky_offsets: "GOATSImagingVariantGroupedSkyOffsets" = Field(alias="skyOffsets")
     order: WavelengthOrder
-    offsets: "GOATSImagingVariantGroupedOffsets"
-
-
-class GOATSImagingVariantGroupedSkyOffsets(GOATSTelescopeConfigGenerator):
-    pass
-
-
-class GOATSImagingVariantGroupedOffsets(GOATSTelescopeConfigGenerator):
-    pass
-
-
-class GOATSImagingVariantInterleaved(BaseModel):
-    offsets: "GOATSImagingVariantInterleavedOffsets"
-    sky_count: Any = Field(alias="skyCount")
-    sky_offsets: "GOATSImagingVariantInterleavedSkyOffsets" = Field(alias="skyOffsets")
-
-
-class GOATSImagingVariantInterleavedOffsets(GOATSTelescopeConfigGenerator):
-    pass
-
-
-class GOATSImagingVariantInterleavedSkyOffsets(GOATSTelescopeConfigGenerator):
-    pass
 
 
 class GOATSImagingVariantPreImaging(BaseModel):
@@ -1293,6 +1201,72 @@ class GOATSSpectroscopyConfigOptionGmosSouth(BaseModel):
     fpu: Optional[GmosSouthBuiltinFpu]
     grating: GmosSouthGrating
     filter_: Optional[GmosSouthFilter] = Field(alias="filter")
+
+
+class GOATSTelescopeConfig(BaseModel):
+    guiding: GuideState
+    offset: "GOATSTelescopeConfigOffset"
+
+
+class GOATSTelescopeConfigOffset(GOATSOffset):
+    pass
+
+
+class GOATSTelescopeConfigGenerator(BaseModel):
+    generator_type: TelescopeConfigGeneratorType = Field(alias="generatorType")
+    enumerated: Optional["GOATSTelescopeConfigGeneratorEnumerated"]
+    random: Optional["GOATSTelescopeConfigGeneratorRandom"]
+    spiral: Optional["GOATSTelescopeConfigGeneratorSpiral"]
+    uniform: Optional["GOATSTelescopeConfigGeneratorUniform"]
+
+
+class GOATSTelescopeConfigGeneratorEnumerated(BaseModel):
+    values: list["GOATSTelescopeConfigGeneratorEnumeratedValues"]
+
+
+class GOATSTelescopeConfigGeneratorEnumeratedValues(GOATSTelescopeConfig):
+    pass
+
+
+class GOATSTelescopeConfigGeneratorRandom(BaseModel):
+    seed: Any
+    size: "GOATSTelescopeConfigGeneratorRandomSize"
+    center: "GOATSTelescopeConfigGeneratorRandomCenter"
+
+
+class GOATSTelescopeConfigGeneratorRandomSize(BaseModel):
+    arcseconds: Any
+
+
+class GOATSTelescopeConfigGeneratorRandomCenter(GOATSOffset):
+    pass
+
+
+class GOATSTelescopeConfigGeneratorSpiral(BaseModel):
+    seed: Any
+    size: "GOATSTelescopeConfigGeneratorSpiralSize"
+    center: "GOATSTelescopeConfigGeneratorSpiralCenter"
+
+
+class GOATSTelescopeConfigGeneratorSpiralSize(BaseModel):
+    arcseconds: Any
+
+
+class GOATSTelescopeConfigGeneratorSpiralCenter(GOATSOffset):
+    pass
+
+
+class GOATSTelescopeConfigGeneratorUniform(BaseModel):
+    corner_a: "GOATSTelescopeConfigGeneratorUniformCornerA" = Field(alias="cornerA")
+    corner_b: "GOATSTelescopeConfigGeneratorUniformCornerB" = Field(alias="cornerB")
+
+
+class GOATSTelescopeConfigGeneratorUniformCornerA(GOATSOffset):
+    pass
+
+
+class GOATSTelescopeConfigGeneratorUniformCornerB(GOATSOffset):
+    pass
 
 
 class GmosNorthImagingDetails(BaseModel):
@@ -3124,8 +3098,6 @@ GOATSConfigurationRequest.model_rebuild()
 GOATSConstraintSet.model_rebuild()
 GOATSExposureTimeMode.model_rebuild()
 GOATSOffset.model_rebuild()
-GOATSTelescopeConfig.model_rebuild()
-GOATSTelescopeConfigGenerator.model_rebuild()
 GOATSImagingVariant.model_rebuild()
 GOATSGmosNorthImaging.model_rebuild()
 GOATSSlitTelescopeConfigs.model_rebuild()
@@ -3140,6 +3112,8 @@ GOATSObservation.model_rebuild()
 GOATSProgram.model_rebuild()
 GOATSProgramAllocations.model_rebuild()
 GOATSSpectroscopyConfigOption.model_rebuild()
+GOATSTelescopeConfig.model_rebuild()
+GOATSTelescopeConfigGenerator.model_rebuild()
 GmosNorthImagingDetails.model_rebuild()
 GmosNorthLongSlitDetails.model_rebuild()
 GmosSouthImagingDetails.model_rebuild()

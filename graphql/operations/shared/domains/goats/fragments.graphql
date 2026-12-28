@@ -415,24 +415,26 @@ fragment GOATSTelescopeConfigGenerator on TelescopeConfigGenerator {
 fragment GOATSImagingVariant on ImagingVariant {
   variantType
   grouped {
-    skyCount
-    skyOffsets {
-      ...GOATSTelescopeConfigGenerator
-    }
+    # Removed from ODB pls fix
+    #skyCount
+    ## Removed
+    #skyOffsets {
+    #  ...GOATSTelescopeConfigGenerator
+    #}
     order
-    offsets {
-      ...GOATSTelescopeConfigGenerator
-    }
+    #offsets {
+    #  ...GOATSTelescopeConfigGenerator
+    #}
   }
-  interleaved {
-    offsets {
-      ...GOATSTelescopeConfigGenerator
-    }
-    skyCount
-    skyOffsets {
-      ...GOATSTelescopeConfigGenerator
-    }
-  }
+  #interleaved {
+    #offsets {
+    #  ...GOATSTelescopeConfigGenerator
+    #}
+    #skyCount
+    #skyOffsets {
+    #  ...GOATSTelescopeConfigGenerator
+    #}
+  #}
   preImaging {
     offset1 {
       ...GOATSOffset
